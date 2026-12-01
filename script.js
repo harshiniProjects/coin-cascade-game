@@ -1,7 +1,7 @@
 
 /* =====================================
-   COIN CASCADE - PHASE 11
-   SCORE SYSTEM
+   COIN CASCADE - PHASE 12
+   HARMFUL OBJECTS AND OBSTACLES
 ===================================== */
 
 const canvas = document.getElementById("gameCanvas");
@@ -53,9 +53,50 @@ function initializeCoins() {
     }
 }
 
+// PHASE 12: HARMFUL OBJECTS
+const harmfulObjects = [];
+
+function createHarmfulObject() {
+    return {
+        x: Math.random() * 740 + 30,
+        y: Math.random() * -800 - 100,
+        radius: 17,
+        speed: Math.random() * 2 + 2.5,
+        color: "#FF3333"
+    };
+}
+
+function initializeHarmfulObjects() {
+    for (let i = 0; i < 3; i++) {
+        harmfulObjects.push(createHarmfulObject());
+    }
+}
+
+// PHASE 12: OBSTACLES
+const obstacles = [];
+
+function createObstacle() {
+    return {
+        x: Math.random() * 650 + 50,
+        y: Math.random() * -1000 - 100,
+        width: 65,
+        height: 20,
+        speed: Math.random() * 1.5 + 2,
+        color: "#FF8C42"
+    };
+}
+
+function initializeObstacles() {
+    for (let i = 0; i < 3; i++) {
+        obstacles.push(createObstacle());
+    }
+}
+
 // BACKGROUND
 function drawBackground() {
-    const gradient = ctx.createLinearGradient(0, 0, 0, GAME_HEIGHT);
+    const gradient = ctx.createLinearGradient(
+        0, 0, 0, GAME_HEIGHT
+    );
 
     gradient.addColorStop(0, "#101B35");
     gradient.addColorStop(1, "#263F60");
@@ -105,21 +146,46 @@ function drawGround() {
 // PLAYER
 function drawPlayer() {
     ctx.fillStyle = player.color;
-    ctx.fillRect(player.x, player.y, player.width, player.height);
+
+    ctx.fillRect(
+        player.x,
+        player.y,
+        player.width,
+        player.height
+    );
 
     ctx.strokeStyle = "#FFFFFF";
     ctx.lineWidth = 3;
-    ctx.strokeRect(player.x, player.y, player.width, player.height);
+
+    ctx.strokeRect(
+        player.x,
+        player.y,
+        player.width,
+        player.height
+    );
 
     ctx.fillStyle = "#D99A00";
-    ctx.fillRect(player.x + 10, player.y + 8, player.width - 20, 5);
+
+    ctx.fillRect(
+        player.x + 10,
+        player.y + 8,
+        player.width - 20,
+        5
+    );
 }
 
 // COINS
 function drawCoins() {
     coins.forEach(coin => {
         ctx.beginPath();
-        ctx.arc(coin.x, coin.y, coin.radius, 0, Math.PI * 2);
+
+        ctx.arc(
+            coin.x,
+            coin.y,
+            coin.radius,
+            0,
+            Math.PI * 2
+        );
 
         ctx.fillStyle = coin.color;
         ctx.fill();
@@ -132,7 +198,87 @@ function drawCoins() {
         ctx.font = "bold 18px Arial";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
+
         ctx.fillText("$", coin.x, coin.y);
+    });
+}
+
+// PHASE 12: DRAW HARMFUL OBJECTS
+function drawHarmfulObjects() {
+    harmfulObjects.forEach(object => {
+
+        // Red harmful ball
+        ctx.beginPath();
+
+        ctx.arc(
+            object.x,
+            object.y,
+            object.radius,
+            0,
+            Math.PI * 2
+        );
+
+        ctx.fillStyle = object.color;
+        ctx.fill();
+
+        ctx.strokeStyle = "#FFAAAA";
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        // Warning symbol
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = "bold 20px Arial";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+
+        ctx.fillText("!", object.x, object.y);
+    });
+}
+
+// PHASE 12: DRAW OBSTACLES
+function drawObstacles() {
+    obstacles.forEach(obstacle => {
+
+        // Obstacle body
+        ctx.fillStyle = obstacle.color;
+
+        ctx.fillRect(
+            obstacle.x,
+            obstacle.y,
+            obstacle.width,
+            obstacle.height
+        );
+
+        // Obstacle border
+        ctx.strokeStyle = "#FFD0A8";
+        ctx.lineWidth = 2;
+
+        ctx.strokeRect(
+            obstacle.x,
+            obstacle.y,
+            obstacle.width,
+            obstacle.height
+        );
+
+        // Warning stripes
+        ctx.strokeStyle = "#542A17";
+        ctx.lineWidth = 4;
+
+        for (let i = 10; i < obstacle.width; i += 20) {
+            ctx.beginPath();
+
+            ctx.moveTo(
+                obstacle.x + i,
+                obstacle.y + 2
+            );
+
+            ctx.lineTo(
+                obstacle.x + i - 8,
+                obstacle.y + obstacle.height - 2
+            );
+
+            ctx.stroke();
+        }
     });
 }
 
@@ -147,7 +293,11 @@ function updatePlayer() {
     }
 
     player.x = Math.max(0, player.x);
-    player.x = Math.min(GAME_WIDTH - player.width, player.x);
+
+    player.x = Math.min(
+        GAME_WIDTH - player.width,
+        player.x
+    );
 }
 
 // COIN MOVEMENT
@@ -157,14 +307,49 @@ function updateCoins() {
 
         if (coin.y - coin.radius > 460) {
             coin.y = -coin.radius;
-            coin.x = Math.random() * (GAME_WIDTH - 40) + 20;
+
+            coin.x = Math.random() *
+                (GAME_WIDTH - 40) + 20;
         }
     });
 }
 
-// COLLISION DETECTION
+// PHASE 12: HARMFUL OBJECT MOVEMENT
+function updateHarmfulObjects() {
+    harmfulObjects.forEach(object => {
+
+        object.y += object.speed;
+
+        // Respawn harmful object
+        if (object.y - object.radius > 460) {
+            object.y = -object.radius;
+
+            object.x = Math.random() *
+                (GAME_WIDTH - 40) + 20;
+        }
+    });
+}
+
+// PHASE 12: OBSTACLE MOVEMENT
+function updateObstacles() {
+    obstacles.forEach(obstacle => {
+
+        obstacle.y += obstacle.speed;
+
+        // Respawn obstacle
+        if (obstacle.y > 460) {
+            obstacle.y = -obstacle.height;
+
+            obstacle.x = Math.random() *
+                (GAME_WIDTH - obstacle.width);
+        }
+    });
+}
+
+// COIN COLLISION DETECTION
 function checkCoinCollision() {
     coins.forEach(coin => {
+
         const closestX = Math.max(
             player.x,
             Math.min(coin.x, player.x + player.width)
@@ -178,21 +363,22 @@ function checkCoinCollision() {
         const dx = coin.x - closestX;
         const dy = coin.y - closestY;
 
-        const distance = Math.sqrt(dx * dx + dy * dy);
+        const distance = Math.sqrt(
+            dx * dx + dy * dy
+        );
 
         if (distance <= coin.radius) {
 
-            // UPDATE SCORE
             score += 10;
             coinCount++;
 
-            // UPDATE HUD
             scoreElement.textContent = score;
             coinCountElement.textContent = coinCount;
 
-            // RESPAWN COIN
             coin.y = -coin.radius;
-            coin.x = Math.random() * (GAME_WIDTH - 40) + 20;
+
+            coin.x = Math.random() *
+                (GAME_WIDTH - 40) + 20;
 
             console.log("Score:", score);
         }
@@ -205,15 +391,27 @@ function renderGame() {
     drawStars();
     drawGameTitle();
     drawGround();
+
     drawCoins();
+    drawHarmfulObjects();
+    drawObstacles();
+
     drawPlayer();
 }
 
 // GAME LOOP
 function gameLoop() {
+
     updatePlayer();
+
     updateCoins();
+
+    updateHarmfulObjects();
+
+    updateObstacles();
+
     checkCoinCollision();
+
     renderGame();
 
     requestAnimationFrame(gameLoop);
@@ -221,6 +419,7 @@ function gameLoop() {
 
 // KEYBOARD CONTROLS
 document.addEventListener("keydown", event => {
+
     if (event.key === "ArrowLeft") {
         keys.left = true;
         event.preventDefault();
@@ -233,6 +432,7 @@ document.addEventListener("keydown", event => {
 });
 
 document.addEventListener("keyup", event => {
+
     if (event.key === "ArrowLeft") {
         keys.left = false;
     }
@@ -244,6 +444,11 @@ document.addEventListener("keyup", event => {
 
 // START GAME
 initializeCoins();
+
+initializeHarmfulObjects();
+
+initializeObstacles();
+
 gameLoop();
 
-console.log("Phase 11: Score system initialized!");
+console.log("Phase 12: Harmful Objects and Obstacles initialized!");
