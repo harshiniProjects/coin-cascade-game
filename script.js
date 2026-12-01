@@ -17,6 +17,56 @@ const player = {
     color: "#FFD54A"
 };
 
+// =====================================
+// PHASE 07 - COIN OBJECT CREATION
+// =====================================
+
+// Coin object
+const coin = {
+    x: 400,
+    y: 180,
+    radius: 15,
+    color: "#FFD700",
+    borderColor: "#FFF2A6"
+};
+
+// Draw coin
+function drawCoin() {
+
+    // Outer coin
+    ctx.beginPath();
+
+    ctx.arc(
+        coin.x,
+        coin.y,
+        coin.radius,
+        0,
+        Math.PI * 2
+    );
+
+    ctx.fillStyle = coin.color;
+    ctx.fill();
+
+    // Coin border
+    ctx.strokeStyle = coin.borderColor;
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    // Inner coin symbol
+    ctx.fillStyle = "#A66B00";
+    ctx.font = "bold 18px Arial";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+
+    ctx.fillText(
+        "$",
+        coin.x,
+        coin.y
+    );
+}
+
+console.log("Phase 07: Coin object created!");
+
 // BACKGROUND
 function drawBackground() {
     const gradient = ctx.createLinearGradient(
@@ -116,7 +166,7 @@ function renderGame() {
     drawGameTitle();
     drawGround();
     drawPlayer();
-
+    drawCoin();
 }
 
 // =====================================
