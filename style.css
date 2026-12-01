@@ -82,3 +82,8 @@ canvas {
     border-radius: 20px;
     transition: width 0.3s ease;
 }
+#level {
+    color: #FFD54A;
+    font-weight: bold;
+    font-size: 18px;
+}

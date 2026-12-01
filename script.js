@@ -1,7 +1,7 @@
 
 /* =====================================
-   COIN CASCADE - PHASE 18
-   SCORE CALCULATION ENHANCEMENT
+   COIN CASCADE - PHASE 19
+   LEVEL PROGRESSION SYSTEM
 ===================================== */
 
 const canvas = document.getElementById("gameCanvas");
@@ -27,6 +27,11 @@ let invulnerableUntil = 0;
 let harmfulCollisionCount = 0;
 let obstacleCollisionCount = 0;
 
+// PHASE 19: LEVEL VARIABLES
+let currentLevel = 1;
+const coinsPerLevel = 10;
+const maxLevel = 5;
+
 // BONUS MILESTONES
 const bonusMilestones = {
     5: 25,
@@ -42,6 +47,7 @@ const timerElement = document.getElementById("timer");
 const livesElement = document.getElementById("lives");
 const healthBar = document.getElementById("healthBar");
 const healthText = document.getElementById("healthText");
+const levelElement = document.getElementById("level");
 
 // PLAYER
 const player = {
@@ -69,10 +75,8 @@ function updateScoreDisplay() {
 }
 
 function calculateScore() {
-    // Normal golden ball points
     score += 10;
 
-    // Check bonus milestones
     if (
         bonusMilestones[coinCount] !== undefined &&
         !awardedBonuses.has(coinCount)
@@ -93,6 +97,59 @@ function calculateScore() {
 
     console.log("Coins Collected:", coinCount);
     console.log("Total Score:", score);
+}
+
+// =====================================
+// PHASE 19: LEVEL PROGRESSION
+// =====================================
+
+function updateLevelDisplay() {
+    if (levelElement) {
+        levelElement.textContent = currentLevel;
+    }
+}
+
+function checkLevelProgression() {
+    const newLevel = Math.min(
+        Math.floor(coinCount / coinsPerLevel) + 1,
+        maxLevel
+    );
+
+    if (newLevel > currentLevel) {
+        currentLevel = newLevel;
+
+        updateLevelDisplay();
+        applyLevelDifficulty();
+
+        console.log("LEVEL UP!");
+        console.log("Current Level:", currentLevel);
+    }
+}
+
+function applyLevelDifficulty() {
+    // Golden ball speed increases
+    coins.forEach(coin => {
+        coin.speed = Math.min(
+            coin.speed + 0.5,
+            6
+        );
+    });
+
+    // Red ball speed increases
+    harmfulObjects.forEach(object => {
+        object.speed = Math.min(
+            object.speed + 0.5,
+            7
+        );
+    });
+
+    // Obstacles speed increases slightly
+    obstacles.forEach(obstacle => {
+        obstacle.speed = Math.min(
+            obstacle.speed + 0.3,
+            5
+        );
+    });
 }
 
 // =====================================
@@ -286,7 +343,6 @@ function drawBackground() {
     ctx.fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
 }
 
-// STARS
 function drawStars() {
     const stars = [
         [80, 100], [180, 160], [300, 90],
@@ -303,7 +359,6 @@ function drawStars() {
     });
 }
 
-// GAME TITLE
 function drawGameTitle() {
     ctx.fillStyle = "#FFD54A";
     ctx.font = "bold 32px Arial";
@@ -321,7 +376,6 @@ function drawGameTitle() {
     );
 }
 
-// GROUND
 function drawGround() {
     ctx.fillStyle = "#344B63";
     ctx.fillRect(0, 460, 800, 40);
@@ -597,18 +651,18 @@ function updateObstacles() {
 }
 
 // =====================================
-// PHASE 18: GOLDEN BALL COLLECTION
+// GOLDEN BALL COLLECTION
 // =====================================
 
 function collectGoldenBall(coin) {
     coinCount++;
 
-    // Calculate normal and bonus points
     calculateScore();
+
+    checkLevelProgression();
 
     console.log("Golden Ball Collected!");
 
-    // Respawn collected ball
     coin.y = -coin.radius;
 
     coin.x = Math.random() *
@@ -769,17 +823,12 @@ function renderGame() {
 function gameLoop() {
     if (gameRunning) {
         updatePlayer();
-
         updateCoins();
-
         updateHarmfulObjects();
-
         updateObstacles();
 
         checkCoinCollision();
-
         checkHarmfulCollision();
-
         checkObstacleCollision();
     }
 
@@ -827,10 +876,11 @@ initializeObstacles();
 updateScoreDisplay();
 updateHealthDisplay();
 updateTimerDisplay();
+updateLevelDisplay();
 
 gameLoop();
 startTimer();
 
 console.log(
-    "Phase 18: Score Calculation Enhancement Initialized!"
+    "Phase 19: Level Progression System Initialized!"
 );
