@@ -9,11 +9,9 @@ body {
     background: #101827;
     color: white;
     font-family: Arial, sans-serif;
-
     display: flex;
     justify-content: center;
     align-items: center;
-
     min-height: 100vh;
 }
 
@@ -36,6 +34,9 @@ h1 {
     gap: 10px;
     margin-bottom: 12px;
     font-size: 18px;
+    background: #26364d;
+    padding: 15px;
+    border-radius: 8px;
 }
 
 canvas {
