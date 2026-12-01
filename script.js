@@ -1,78 +1,98 @@
 
-// =================================
-// PHASE 03 - CANVAS INITIALIZATION
-// =================================
+// =====================================
+// PHASE 04 - GAME BACKGROUND DESIGN
+// =====================================
 
-// Get Canvas Element
 const canvas = document.getElementById("gameCanvas");
-
-// Get 2D Drawing Context
 const ctx = canvas.getContext("2d");
 
-// Canvas dimensions
 const GAME_WIDTH = 800;
 const GAME_HEIGHT = 500;
 
-// Set canvas size
 canvas.width = GAME_WIDTH;
 canvas.height = GAME_HEIGHT;
 
-// Background color
-const backgroundColor = "#17243A";
+// Background
+function drawBackground() {
 
-// Initialize Canvas
-function initializeCanvas() {
-
-    ctx.fillStyle = backgroundColor;
-
-    ctx.fillRect(
-        0,
-        0,
-        GAME_WIDTH,
-        GAME_HEIGHT
+    const gradient = ctx.createLinearGradient(
+        0, 0, 0, GAME_HEIGHT
     );
 
-    console.log("Canvas initialized successfully!");
+    gradient.addColorStop(0, "#101B35");
+    gradient.addColorStop(1, "#263F60");
+
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
 }
 
-// Draw game title
+// Decorative stars
+function drawStars() {
+
+    const stars = [
+        [80, 100], [180, 160], [300, 90],
+        [450, 140], [600, 80], [720, 170],
+        [130, 280], [550, 250], [680, 330]
+    ];
+
+    ctx.fillStyle = "#FFFFFF";
+
+    stars.forEach(([x, y]) => {
+        ctx.beginPath();
+        ctx.arc(x, y, 2, 0, Math.PI * 2);
+        ctx.fill();
+    });
+}
+
+// Game title
 function drawGameTitle() {
 
     ctx.fillStyle = "#FFD54A";
-
-    ctx.font = "bold 32px Arial";
-
+    ctx.font = "bold 38px Arial";
     ctx.textAlign = "center";
 
     ctx.fillText(
         "COIN CASCADE",
         GAME_WIDTH / 2,
-        60
+        65
+    );
+
+    ctx.font = "16px Arial";
+    ctx.fillStyle = "#D5E2F5";
+
+    ctx.fillText(
+        "COLLECT COINS • AVOID HAZARDS",
+        GAME_WIDTH / 2,
+        95
     );
 }
 
-// Draw ground
+// Ground platform
 function drawGround() {
 
-    ctx.fillStyle = "#354B63";
+    ctx.fillStyle = "#344B63";
 
     ctx.fillRect(
-        0,
-        460,
-        GAME_WIDTH,
-        40
+        0, 460, GAME_WIDTH, 40
+    );
+
+    ctx.fillStyle = "#FFD54A";
+
+    ctx.fillRect(
+        0, 460, GAME_WIDTH, 4
     );
 }
 
-// Render scene
+// Render everything
 function renderGame() {
 
-    initializeCanvas();
-
+    drawBackground();
+    drawStars();
     drawGameTitle();
-
     drawGround();
 }
 
-// Start rendering
+// Start game rendering
 renderGame();
+
+console.log("Phase 04: Background loaded successfully!");
