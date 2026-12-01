@@ -1,7 +1,7 @@
 
 /* =====================================
-   COIN CASCADE - PHASE 12
-   HARMFUL OBJECTS AND OBSTACLES
+   COIN CASCADE - PHASE 13
+   OBSTACLES COLLISION DETECTION
 ===================================== */
 
 const canvas = document.getElementById("gameCanvas");
@@ -13,6 +13,8 @@ const GAME_HEIGHT = 500;
 // GAME VARIABLES
 let score = 0;
 let coinCount = 0;
+let harmfulCollisionCount = 0;
+let obstacleCollisionCount = 0;
 
 // HTML ELEMENTS
 const scoreElement = document.getElementById("score");
@@ -53,7 +55,7 @@ function initializeCoins() {
     }
 }
 
-// PHASE 12: HARMFUL OBJECTS
+// HARMFUL OBJECTS
 const harmfulObjects = [];
 
 function createHarmfulObject() {
@@ -62,7 +64,8 @@ function createHarmfulObject() {
         y: Math.random() * -800 - 100,
         radius: 17,
         speed: Math.random() * 2 + 2.5,
-        color: "#FF3333"
+        color: "#FF3333",
+        hit: false
     };
 }
 
@@ -72,7 +75,7 @@ function initializeHarmfulObjects() {
     }
 }
 
-// PHASE 12: OBSTACLES
+// OBSTACLES
 const obstacles = [];
 
 function createObstacle() {
@@ -82,7 +85,8 @@ function createObstacle() {
         width: 65,
         height: 20,
         speed: Math.random() * 1.5 + 2,
-        color: "#FF8C42"
+        color: "#FF8C42",
+        hit: false
     };
 }
 
@@ -122,7 +126,7 @@ function drawStars() {
     });
 }
 
-// TITLE
+// GAME TITLE
 function drawGameTitle() {
     ctx.fillStyle = "#FFD54A";
     ctx.font = "bold 32px Arial";
@@ -131,7 +135,11 @@ function drawGameTitle() {
 
     ctx.font = "16px Arial";
     ctx.fillStyle = "#FFFFFF";
-    ctx.fillText("COLLECT COINS • AVOID HAZARDS", 400, 95);
+    ctx.fillText(
+        "COLLECT COINS • AVOID HAZARDS",
+        400,
+        95
+    );
 }
 
 // GROUND
@@ -174,7 +182,7 @@ function drawPlayer() {
     );
 }
 
-// COINS
+// DRAW COINS
 function drawCoins() {
     coins.forEach(coin => {
         ctx.beginPath();
@@ -203,11 +211,9 @@ function drawCoins() {
     });
 }
 
-// PHASE 12: DRAW HARMFUL OBJECTS
+// DRAW HARMFUL OBJECTS
 function drawHarmfulObjects() {
     harmfulObjects.forEach(object => {
-
-        // Red harmful ball
         ctx.beginPath();
 
         ctx.arc(
@@ -225,7 +231,6 @@ function drawHarmfulObjects() {
         ctx.lineWidth = 3;
         ctx.stroke();
 
-        // Warning symbol
         ctx.fillStyle = "#FFFFFF";
         ctx.font = "bold 20px Arial";
         ctx.textAlign = "center";
@@ -235,11 +240,9 @@ function drawHarmfulObjects() {
     });
 }
 
-// PHASE 12: DRAW OBSTACLES
+// DRAW OBSTACLES
 function drawObstacles() {
     obstacles.forEach(obstacle => {
-
-        // Obstacle body
         ctx.fillStyle = obstacle.color;
 
         ctx.fillRect(
@@ -249,7 +252,6 @@ function drawObstacles() {
             obstacle.height
         );
 
-        // Obstacle border
         ctx.strokeStyle = "#FFD0A8";
         ctx.lineWidth = 2;
 
@@ -260,11 +262,15 @@ function drawObstacles() {
             obstacle.height
         );
 
-        // Warning stripes
+        // WARNING STRIPES
         ctx.strokeStyle = "#542A17";
         ctx.lineWidth = 4;
 
-        for (let i = 10; i < obstacle.width; i += 20) {
+        for (
+            let i = 10;
+            i < obstacle.width;
+            i += 20
+        ) {
             ctx.beginPath();
 
             ctx.moveTo(
@@ -314,42 +320,41 @@ function updateCoins() {
     });
 }
 
-// PHASE 12: HARMFUL OBJECT MOVEMENT
+// HARMFUL OBJECT MOVEMENT
 function updateHarmfulObjects() {
     harmfulObjects.forEach(object => {
-
         object.y += object.speed;
 
-        // Respawn harmful object
         if (object.y - object.radius > 460) {
             object.y = -object.radius;
 
             object.x = Math.random() *
                 (GAME_WIDTH - 40) + 20;
+
+            object.hit = false;
         }
     });
 }
 
-// PHASE 12: OBSTACLE MOVEMENT
+// OBSTACLE MOVEMENT
 function updateObstacles() {
     obstacles.forEach(obstacle => {
-
         obstacle.y += obstacle.speed;
 
-        // Respawn obstacle
         if (obstacle.y > 460) {
             obstacle.y = -obstacle.height;
 
             obstacle.x = Math.random() *
                 (GAME_WIDTH - obstacle.width);
+
+            obstacle.hit = false;
         }
     });
 }
 
-// COIN COLLISION DETECTION
+// COIN COLLISION
 function checkCoinCollision() {
     coins.forEach(coin => {
-
         const closestX = Math.max(
             player.x,
             Math.min(coin.x, player.x + player.width)
@@ -368,7 +373,6 @@ function checkCoinCollision() {
         );
 
         if (distance <= coin.radius) {
-
             score += 10;
             coinCount++;
 
@@ -385,7 +389,94 @@ function checkCoinCollision() {
     });
 }
 
-// RENDER
+// PHASE 13: RECTANGLE COLLISION
+function checkRectangleCollision(a, b) {
+    return (
+        a.x < b.x + b.width &&
+        a.x + a.width > b.x &&
+        a.y < b.y + b.height &&
+        a.y + a.height > b.y
+    );
+}
+
+// PHASE 13: CIRCLE COLLISION
+function checkCircleCollision(player, object) {
+    const closestX = Math.max(
+        player.x,
+        Math.min(
+            object.x,
+            player.x + player.width
+        )
+    );
+
+    const closestY = Math.max(
+        player.y,
+        Math.min(
+            object.y,
+            player.y + player.height
+        )
+    );
+
+    const dx = object.x - closestX;
+    const dy = object.y - closestY;
+
+    return (
+        dx * dx + dy * dy <=
+        object.radius * object.radius
+    );
+}
+
+// PHASE 13: HARMFUL OBJECT COLLISION
+function checkHarmfulCollision() {
+    harmfulObjects.forEach(object => {
+        const collided = checkCircleCollision(
+            player,
+            object
+        );
+
+        if (collided && !object.hit) {
+            object.hit = true;
+
+            harmfulCollisionCount++;
+
+            console.log(
+                "Red Ball Collision!",
+                harmfulCollisionCount
+            );
+        }
+
+        if (!collided) {
+            object.hit = false;
+        }
+    });
+}
+
+// PHASE 13: OBSTACLE COLLISION
+function checkObstacleCollision() {
+    obstacles.forEach(obstacle => {
+        const collided = checkRectangleCollision(
+            player,
+            obstacle
+        );
+
+        if (collided && !obstacle.hit) {
+            obstacle.hit = true;
+
+            obstacleCollisionCount++;
+
+            console.log(
+                "Obstacle Collision!",
+                obstacleCollisionCount
+            );
+        }
+
+        if (!collided) {
+            obstacle.hit = false;
+        }
+    });
+}
+
+// RENDER GAME
 function renderGame() {
     drawBackground();
     drawStars();
@@ -401,7 +492,6 @@ function renderGame() {
 
 // GAME LOOP
 function gameLoop() {
-
     updatePlayer();
 
     updateCoins();
@@ -412,6 +502,10 @@ function gameLoop() {
 
     checkCoinCollision();
 
+    checkHarmfulCollision();
+
+    checkObstacleCollision();
+
     renderGame();
 
     requestAnimationFrame(gameLoop);
@@ -419,7 +513,6 @@ function gameLoop() {
 
 // KEYBOARD CONTROLS
 document.addEventListener("keydown", event => {
-
     if (event.key === "ArrowLeft") {
         keys.left = true;
         event.preventDefault();
@@ -432,7 +525,6 @@ document.addEventListener("keydown", event => {
 });
 
 document.addEventListener("keyup", event => {
-
     if (event.key === "ArrowLeft") {
         keys.left = false;
     }
@@ -451,4 +543,6 @@ initializeObstacles();
 
 gameLoop();
 
-console.log("Phase 12: Harmful Objects and Obstacles initialized!");
+console.log(
+    "Phase 13: Obstacles Collision Detection initialized!"
+);
