@@ -1,8 +1,4 @@
 
-// =====================================
-// PHASE 04 - GAME BACKGROUND DESIGN
-// =====================================
-
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 
@@ -12,9 +8,17 @@ const GAME_HEIGHT = 500;
 canvas.width = GAME_WIDTH;
 canvas.height = GAME_HEIGHT;
 
-// Background
-function drawBackground() {
+// PLAYER OBJECT
+const player = {
+    x: 350,
+    y: 405,
+    width: 100,
+    height: 35,
+    color: "#FFD54A"
+};
 
+// BACKGROUND
+function drawBackground() {
     const gradient = ctx.createLinearGradient(
         0, 0, 0, GAME_HEIGHT
     );
@@ -26,16 +30,15 @@ function drawBackground() {
     ctx.fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
 }
 
-// Decorative stars
+// STARS
 function drawStars() {
-
     const stars = [
         [80, 100], [180, 160], [300, 90],
         [450, 140], [600, 80], [720, 170],
         [130, 280], [550, 250], [680, 330]
     ];
 
-    ctx.fillStyle = "#FFFFFF";
+    ctx.fillStyle = "white";
 
     stars.forEach(([x, y]) => {
         ctx.beginPath();
@@ -44,55 +47,151 @@ function drawStars() {
     });
 }
 
-// Game title
+// GAME TITLE
 function drawGameTitle() {
-
     ctx.fillStyle = "#FFD54A";
-    ctx.font = "bold 38px Arial";
+    ctx.font = "bold 32px Arial";
     ctx.textAlign = "center";
 
-    ctx.fillText(
-        "COIN CASCADE",
-        GAME_WIDTH / 2,
-        65
-    );
+    ctx.fillText("COIN CASCADE", 400, 65);
 
     ctx.font = "16px Arial";
-    ctx.fillStyle = "#D5E2F5";
+    ctx.fillStyle = "#FFFFFF";
 
     ctx.fillText(
         "COLLECT COINS • AVOID HAZARDS",
-        GAME_WIDTH / 2,
-        95
+        400, 95
     );
 }
 
-// Ground platform
+// GROUND
 function drawGround() {
-
     ctx.fillStyle = "#344B63";
-
-    ctx.fillRect(
-        0, 460, GAME_WIDTH, 40
-    );
+    ctx.fillRect(0, 460, 800, 40);
 
     ctx.fillStyle = "#FFD54A";
+    ctx.fillRect(0, 460, 800, 4);
+}
+
+// PLAYER BASKET
+function drawPlayer() {
+
+    // Basket body
+    ctx.fillStyle = player.color;
 
     ctx.fillRect(
-        0, 460, GAME_WIDTH, 4
+        player.x,
+        player.y,
+        player.width,
+        player.height
+    );
+
+    // White outline
+    ctx.strokeStyle = "#FFFFFF";
+    ctx.lineWidth = 3;
+
+    ctx.strokeRect(
+        player.x,
+        player.y,
+        player.width,
+        player.height
+    );
+
+    // Basket decoration
+    ctx.fillStyle = "#D99A00";
+
+    ctx.fillRect(
+        player.x + 10,
+        player.y + 8,
+        player.width - 20,
+        5
     );
 }
 
-// Render everything
+// GAME RENDERING
 function renderGame() {
 
     drawBackground();
     drawStars();
     drawGameTitle();
     drawGround();
+    drawPlayer();
+
 }
 
-// Start game rendering
-renderGame();
+// =====================================
+// PHASE 06 - PLAYER MOVEMENT CONTROLS
+// =====================================
 
-console.log("Phase 04: Background loaded successfully!");
+// Keyboard controls
+const keys = {
+    left: false,
+    right: false
+};
+
+// Detect key press
+document.addEventListener("keydown", (event) => {
+
+    if (event.key === "ArrowLeft") {
+        keys.left = true;
+        event.preventDefault();
+    }
+
+    if (event.key === "ArrowRight") {
+        keys.right = true;
+        event.preventDefault();
+    }
+
+});
+
+// Detect key release
+document.addEventListener("keyup", (event) => {
+
+    if (event.key === "ArrowLeft") {
+        keys.left = false;
+    }
+
+    if (event.key === "ArrowRight") {
+        keys.right = false;
+    }
+
+});
+
+// Update player position
+function updatePlayer() {
+
+    if (keys.left) {
+        player.x -= 6;
+    }
+
+    if (keys.right) {
+        player.x += 6;
+    }
+
+    // Left boundary
+    if (player.x < 0) {
+        player.x = 0;
+    }
+
+    // Right boundary
+    if (player.x + player.width > GAME_WIDTH) {
+        player.x = GAME_WIDTH - player.width;
+    }
+
+}
+
+// Game animation loop
+function gameLoop() {
+
+    updatePlayer();
+
+    renderGame();
+
+    requestAnimationFrame(gameLoop);
+
+}
+
+// Start game
+gameLoop();
+
+console.log("Phase 06: Player movement enabled!");
