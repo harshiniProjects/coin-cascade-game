@@ -1,7 +1,7 @@
 
 /* =====================================
-   COIN CASCADE - PHASE 14
-   PLAYER LIVES AND HEALTH SYSTEM
+   COIN CASCADE - PHASE 15
+   GAME TIMER
 ===================================== */
 
 const canvas = document.getElementById("gameCanvas");
@@ -17,6 +17,10 @@ let coinCount = 0;
 let playerLives = 3;
 const maxLives = 3;
 
+let timer = 60;
+let gameRunning = true;
+let timerInterval = null;
+
 let invulnerableUntil = 0;
 
 let harmfulCollisionCount = 0;
@@ -25,6 +29,7 @@ let obstacleCollisionCount = 0;
 // HTML ELEMENTS
 const scoreElement = document.getElementById("score");
 const coinCountElement = document.getElementById("coinCount");
+const timerElement = document.getElementById("timer");
 const livesElement = document.getElementById("lives");
 const healthBar = document.getElementById("healthBar");
 const healthText = document.getElementById("healthText");
@@ -105,7 +110,7 @@ function initializeObstacles() {
     }
 }
 
-// PHASE 14: UPDATE HEALTH DISPLAY
+// HEALTH DISPLAY
 function updateHealthDisplay() {
     const healthPercentage =
         (playerLives / maxLives) * 100;
@@ -129,11 +134,10 @@ function updateHealthDisplay() {
     }
 }
 
-// PHASE 14: DAMAGE SYSTEM
+// DAMAGE SYSTEM
 function takeDamage() {
     const currentTime = Date.now();
 
-    // Prevent repeated damage
     if (currentTime < invulnerableUntil) {
         return;
     }
@@ -141,7 +145,6 @@ function takeDamage() {
     if (playerLives > 0) {
         playerLives--;
 
-        // 1 second protection after damage
         invulnerableUntil = currentTime + 1000;
 
         updateHealthDisplay();
@@ -149,6 +152,56 @@ function takeDamage() {
         console.log("Player Hit!");
         console.log("Remaining Lives:", playerLives);
     }
+}
+
+// PHASE 15: TIMER DISPLAY
+function updateTimerDisplay() {
+    timerElement.textContent = timer;
+
+    if (timer <= 10) {
+        timerElement.style.color = "#FF3333";
+    } else {
+        timerElement.style.color = "#FFFFFF";
+    }
+}
+
+// PHASE 15: START TIMER
+function startTimer() {
+    clearInterval(timerInterval);
+
+    updateTimerDisplay();
+
+    timerInterval = setInterval(() => {
+
+        if (!gameRunning) {
+            clearInterval(timerInterval);
+            return;
+        }
+
+        if (timer > 0) {
+            timer--;
+
+            updateTimerDisplay();
+
+            console.log("Time Remaining:", timer);
+        }
+
+        if (timer <= 0) {
+            timer = 0;
+            gameRunning = false;
+
+            clearInterval(timerInterval);
+
+            updateTimerDisplay();
+
+            keys.left = false;
+            keys.right = false;
+
+            console.log("Game Time Completed!");
+            console.log("Final Score:", score);
+        }
+
+    }, 1000);
 }
 
 // BACKGROUND
@@ -208,7 +261,6 @@ function drawGround() {
 
 // PLAYER
 function drawPlayer() {
-    // Blink during temporary protection
     if (
         Date.now() < invulnerableUntil &&
         Math.floor(Date.now() / 100) % 2 === 0
@@ -465,18 +517,12 @@ function checkRectangleCollision(a, b) {
 function checkCircleCollision(player, object) {
     const closestX = Math.max(
         player.x,
-        Math.min(
-            object.x,
-            player.x + player.width
-        )
+        Math.min(object.x, player.x + player.width)
     );
 
     const closestY = Math.max(
         player.y,
-        Math.min(
-            object.y,
-            player.y + player.height
-        )
+        Math.min(object.y, player.y + player.height)
     );
 
     const dx = object.x - closestX;
@@ -488,7 +534,7 @@ function checkCircleCollision(player, object) {
     );
 }
 
-// PHASE 14: HARMFUL OBJECT COLLISION
+// HARMFUL OBJECT COLLISION
 function checkHarmfulCollision() {
     harmfulObjects.forEach(object => {
         const collided = checkCircleCollision(
@@ -515,7 +561,7 @@ function checkHarmfulCollision() {
     });
 }
 
-// PHASE 14: OBSTACLE COLLISION
+// OBSTACLE COLLISION
 function checkObstacleCollision() {
     obstacles.forEach(obstacle => {
         const collided = checkRectangleCollision(
@@ -558,19 +604,22 @@ function renderGame() {
 
 // GAME LOOP
 function gameLoop() {
-    updatePlayer();
 
-    updateCoins();
+    if (gameRunning) {
+        updatePlayer();
 
-    updateHarmfulObjects();
+        updateCoins();
 
-    updateObstacles();
+        updateHarmfulObjects();
 
-    checkCoinCollision();
+        updateObstacles();
 
-    checkHarmfulCollision();
+        checkCoinCollision();
 
-    checkObstacleCollision();
+        checkHarmfulCollision();
+
+        checkObstacleCollision();
+    }
 
     renderGame();
 
@@ -579,6 +628,8 @@ function gameLoop() {
 
 // KEYBOARD CONTROLS
 document.addEventListener("keydown", event => {
+    if (!gameRunning) return;
+
     if (event.key === "ArrowLeft") {
         keys.left = true;
         event.preventDefault();
@@ -607,8 +658,12 @@ initializeObstacles();
 
 updateHealthDisplay();
 
+updateTimerDisplay();
+
 gameLoop();
 
+startTimer();
+
 console.log(
-    "Phase 14: Player Lives and Health System initialized!"
+    "Phase 15: Game Timer initialized!"
 );
