@@ -1,7 +1,7 @@
 
 /* =====================================
-   COIN CASCADE - PHASE 16
-   GOLDEN BALL COLLECTION SYSTEM
+   COIN CASCADE - PHASE 17
+   RED BALL COLLISION SYSTEM
 ===================================== */
 
 const canvas = document.getElementById("gameCanvas");
@@ -51,7 +51,7 @@ const keys = {
 };
 
 // =====================================
-// PHASE 16: GOLDEN BALL SYSTEM
+// GOLDEN BALLS
 // =====================================
 
 const coins = [];
@@ -74,7 +74,10 @@ function initializeCoins() {
     }
 }
 
-// HARMFUL OBJECTS
+// =====================================
+// RED BALLS
+// =====================================
+
 const harmfulObjects = [];
 
 function createHarmfulObject() {
@@ -96,7 +99,10 @@ function initializeHarmfulObjects() {
     }
 }
 
+// =====================================
 // OBSTACLES
+// =====================================
+
 const obstacles = [];
 
 function createObstacle() {
@@ -119,7 +125,10 @@ function initializeObstacles() {
     }
 }
 
+// =====================================
 // HEALTH DISPLAY
+// =====================================
+
 function updateHealthDisplay() {
     const healthPercentage =
         (playerLives / maxLives) * 100;
@@ -143,27 +152,39 @@ function updateHealthDisplay() {
     }
 }
 
+// =====================================
 // DAMAGE SYSTEM
+// =====================================
+
 function takeDamage() {
     const currentTime = Date.now();
 
+    // Prevent repeated damage during protection time
     if (currentTime < invulnerableUntil) {
-        return;
+        return false;
     }
 
     if (playerLives > 0) {
         playerLives--;
 
+        // 1-second protection after being hit
         invulnerableUntil = currentTime + 1000;
 
         updateHealthDisplay();
 
         console.log("Player Hit!");
         console.log("Remaining Lives:", playerLives);
+
+        return true;
     }
+
+    return false;
 }
 
-// TIMER DISPLAY
+// =====================================
+// TIMER
+// =====================================
+
 function updateTimerDisplay() {
     timerElement.textContent = timer;
 
@@ -174,7 +195,6 @@ function updateTimerDisplay() {
     }
 }
 
-// START TIMER
 function startTimer() {
     clearInterval(timerInterval);
 
@@ -210,7 +230,10 @@ function startTimer() {
     }, 1000);
 }
 
+// =====================================
 // BACKGROUND
+// =====================================
+
 function drawBackground() {
     const gradient = ctx.createLinearGradient(
         0, 0, 0, GAME_HEIGHT
@@ -249,8 +272,9 @@ function drawGameTitle() {
 
     ctx.font = "16px Arial";
     ctx.fillStyle = "#FFFFFF";
+
     ctx.fillText(
-        "COLLECT GOLDEN BALLS • AVOID HAZARDS",
+        "COLLECT GOLDEN BALLS • AVOID RED BALLS",
         400,
         95
     );
@@ -265,8 +289,12 @@ function drawGround() {
     ctx.fillRect(0, 460, 800, 4);
 }
 
-// PLAYER
+// =====================================
+// PLAYER DRAWING
+// =====================================
+
 function drawPlayer() {
+    // Blink effect after collision
     if (
         Date.now() < invulnerableUntil &&
         Math.floor(Date.now() / 100) % 2 === 0
@@ -303,11 +331,14 @@ function drawPlayer() {
     );
 }
 
+// =====================================
 // DRAW GOLDEN BALLS
+// =====================================
+
 function drawCoins() {
     coins.forEach(coin => {
-        // Golden outer glow
         ctx.beginPath();
+
         ctx.arc(
             coin.x,
             coin.y,
@@ -319,8 +350,8 @@ function drawCoins() {
         ctx.fillStyle = "rgba(255, 215, 0, 0.18)";
         ctx.fill();
 
-        // Golden ball
         ctx.beginPath();
+
         ctx.arc(
             coin.x,
             coin.y,
@@ -349,7 +380,6 @@ function drawCoins() {
         ctx.lineWidth = 3;
         ctx.stroke();
 
-        // Dollar symbol
         ctx.fillStyle = "#8A5700";
         ctx.font = "bold 18px Arial";
         ctx.textAlign = "center";
@@ -359,9 +389,25 @@ function drawCoins() {
     });
 }
 
-// DRAW HARMFUL OBJECTS
+// =====================================
+// DRAW RED BALLS
+// =====================================
+
 function drawHarmfulObjects() {
     harmfulObjects.forEach(object => {
+        ctx.beginPath();
+
+        ctx.arc(
+            object.x,
+            object.y,
+            object.radius + 4,
+            0,
+            Math.PI * 2
+        );
+
+        ctx.fillStyle = "rgba(255, 50, 50, 0.15)";
+        ctx.fill();
+
         ctx.beginPath();
 
         ctx.arc(
@@ -388,7 +434,10 @@ function drawHarmfulObjects() {
     });
 }
 
+// =====================================
 // DRAW OBSTACLES
+// =====================================
+
 function drawObstacles() {
     obstacles.forEach(obstacle => {
         ctx.fillStyle = obstacle.color;
@@ -431,7 +480,10 @@ function drawObstacles() {
     });
 }
 
+// =====================================
 // PLAYER MOVEMENT
+// =====================================
+
 function updatePlayer() {
     if (keys.left) {
         player.x -= player.speed;
@@ -449,12 +501,14 @@ function updatePlayer() {
     );
 }
 
+// =====================================
 // GOLDEN BALL MOVEMENT
+// =====================================
+
 function updateCoins() {
     coins.forEach(coin => {
         coin.y += coin.speed;
 
-        // Respawn when golden ball reaches the ground
         if (coin.y - coin.radius > 460) {
             coin.y = -coin.radius;
 
@@ -464,7 +518,10 @@ function updateCoins() {
     });
 }
 
-// HARMFUL OBJECT MOVEMENT
+// =====================================
+// RED BALL MOVEMENT
+// =====================================
+
 function updateHarmfulObjects() {
     harmfulObjects.forEach(object => {
         object.y += object.speed;
@@ -475,12 +532,16 @@ function updateHarmfulObjects() {
             object.x = Math.random() *
                 (GAME_WIDTH - 40) + 20;
 
+            // Reset collision state after respawn
             object.hit = false;
         }
     });
 }
 
+// =====================================
 // OBSTACLE MOVEMENT
+// =====================================
+
 function updateObstacles() {
     obstacles.forEach(obstacle => {
         obstacle.y += obstacle.speed;
@@ -497,27 +558,21 @@ function updateObstacles() {
 }
 
 // =====================================
-// PHASE 16: GOLDEN BALL COLLECTION
+// GOLDEN BALL COLLECTION
 // =====================================
 
 function collectGoldenBall(coin) {
-    // Increase score
     score += 10;
-
-    // Increase collected ball count
     coinCount++;
 
-    // Update HTML score display
     scoreElement.textContent = score;
-
-    // Update HTML coin count display
     coinCountElement.textContent = coinCount;
 
     console.log("Golden Ball Collected!");
-    console.log("Current Score:", score);
-    console.log("Total Coins:", coinCount);
+    console.log("Score:", score);
+    console.log("Coins:", coinCount);
 
-    // Move collected ball back to the top
+    // Respawn collected ball
     coin.y = -coin.radius;
 
     coin.x = Math.random() *
@@ -555,7 +610,10 @@ function checkCoinCollision() {
     });
 }
 
-// RECTANGLE COLLISION
+// =====================================
+// COLLISION DETECTION FUNCTIONS
+// =====================================
+
 function checkRectangleCollision(a, b) {
     return (
         a.x < b.x + b.width &&
@@ -565,7 +623,6 @@ function checkRectangleCollision(a, b) {
     );
 }
 
-// CIRCLE COLLISION
 function checkCircleCollision(player, object) {
     const closestX = Math.max(
         player.x,
@@ -592,7 +649,10 @@ function checkCircleCollision(player, object) {
     );
 }
 
-// HARMFUL OBJECT COLLISION
+// =====================================
+// PHASE 17: RED BALL COLLISION SYSTEM
+// =====================================
+
 function checkHarmfulCollision() {
     harmfulObjects.forEach(object => {
         const collided = checkCircleCollision(
@@ -600,26 +660,37 @@ function checkHarmfulCollision() {
             object
         );
 
+        // First contact with this red ball
         if (collided && !object.hit) {
             object.hit = true;
 
             harmfulCollisionCount++;
 
             console.log(
-                "Red Ball Collision:",
+                "Red Ball Collision!",
                 harmfulCollisionCount
             );
 
-            takeDamage();
+            const damageApplied = takeDamage();
+
+            if (damageApplied) {
+                console.log("Red Ball Damage Applied!");
+            } else {
+                console.log("Player Is Temporarily Protected!");
+            }
         }
 
+        // Allow another collision after separation
         if (!collided) {
             object.hit = false;
         }
     });
 }
 
+// =====================================
 // OBSTACLE COLLISION
+// =====================================
+
 function checkObstacleCollision() {
     obstacles.forEach(obstacle => {
         const collided = checkRectangleCollision(
@@ -633,7 +704,7 @@ function checkObstacleCollision() {
             obstacleCollisionCount++;
 
             console.log(
-                "Obstacle Collision:",
+                "Obstacle Collision!",
                 obstacleCollisionCount
             );
 
@@ -646,7 +717,10 @@ function checkObstacleCollision() {
     });
 }
 
+// =====================================
 // RENDER GAME
+// =====================================
+
 function renderGame() {
     drawBackground();
     drawStars();
@@ -660,7 +734,10 @@ function renderGame() {
     drawPlayer();
 }
 
+// =====================================
 // GAME LOOP
+// =====================================
+
 function gameLoop() {
     if (gameRunning) {
         updatePlayer();
@@ -683,7 +760,10 @@ function gameLoop() {
     requestAnimationFrame(gameLoop);
 }
 
+// =====================================
 // KEYBOARD CONTROLS
+// =====================================
+
 document.addEventListener("keydown", event => {
     if (!gameRunning) return;
 
@@ -708,7 +788,10 @@ document.addEventListener("keyup", event => {
     }
 });
 
+// =====================================
 // INITIALIZE GAME
+// =====================================
+
 initializeCoins();
 initializeHarmfulObjects();
 initializeObstacles();
@@ -720,5 +803,5 @@ gameLoop();
 startTimer();
 
 console.log(
-    "Phase 16: Golden Ball Collection System Initialized!"
+    "Phase 17: Red Ball Collision System Initialized!"
 );
