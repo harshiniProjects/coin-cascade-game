@@ -1,7 +1,7 @@
 
 /* =====================================
-   COIN CASCADE - PHASE 13
-   OBSTACLES COLLISION DETECTION
+   COIN CASCADE - PHASE 14
+   PLAYER LIVES AND HEALTH SYSTEM
 ===================================== */
 
 const canvas = document.getElementById("gameCanvas");
@@ -13,12 +13,21 @@ const GAME_HEIGHT = 500;
 // GAME VARIABLES
 let score = 0;
 let coinCount = 0;
+
+let playerLives = 3;
+const maxLives = 3;
+
+let invulnerableUntil = 0;
+
 let harmfulCollisionCount = 0;
 let obstacleCollisionCount = 0;
 
 // HTML ELEMENTS
 const scoreElement = document.getElementById("score");
 const coinCountElement = document.getElementById("coinCount");
+const livesElement = document.getElementById("lives");
+const healthBar = document.getElementById("healthBar");
+const healthText = document.getElementById("healthText");
 
 // PLAYER
 const player = {
@@ -96,6 +105,52 @@ function initializeObstacles() {
     }
 }
 
+// PHASE 14: UPDATE HEALTH DISPLAY
+function updateHealthDisplay() {
+    const healthPercentage =
+        (playerLives / maxLives) * 100;
+
+    livesElement.textContent =
+        "❤️".repeat(playerLives) +
+        "🖤".repeat(maxLives - playerLives);
+
+    healthBar.style.width =
+        healthPercentage + "%";
+
+    healthText.textContent =
+        healthPercentage + "%";
+
+    if (playerLives <= 1) {
+        healthBar.style.background = "#FF3333";
+    } else if (playerLives === 2) {
+        healthBar.style.background = "#FFA500";
+    } else {
+        healthBar.style.background = "#35D07F";
+    }
+}
+
+// PHASE 14: DAMAGE SYSTEM
+function takeDamage() {
+    const currentTime = Date.now();
+
+    // Prevent repeated damage
+    if (currentTime < invulnerableUntil) {
+        return;
+    }
+
+    if (playerLives > 0) {
+        playerLives--;
+
+        // 1 second protection after damage
+        invulnerableUntil = currentTime + 1000;
+
+        updateHealthDisplay();
+
+        console.log("Player Hit!");
+        console.log("Remaining Lives:", playerLives);
+    }
+}
+
 // BACKGROUND
 function drawBackground() {
     const gradient = ctx.createLinearGradient(
@@ -153,6 +208,14 @@ function drawGround() {
 
 // PLAYER
 function drawPlayer() {
+    // Blink during temporary protection
+    if (
+        Date.now() < invulnerableUntil &&
+        Math.floor(Date.now() / 100) % 2 === 0
+    ) {
+        return;
+    }
+
     ctx.fillStyle = player.color;
 
     ctx.fillRect(
@@ -262,7 +325,6 @@ function drawObstacles() {
             obstacle.height
         );
 
-        // WARNING STRIPES
         ctx.strokeStyle = "#542A17";
         ctx.lineWidth = 4;
 
@@ -389,7 +451,7 @@ function checkCoinCollision() {
     });
 }
 
-// PHASE 13: RECTANGLE COLLISION
+// RECTANGLE COLLISION
 function checkRectangleCollision(a, b) {
     return (
         a.x < b.x + b.width &&
@@ -399,7 +461,7 @@ function checkRectangleCollision(a, b) {
     );
 }
 
-// PHASE 13: CIRCLE COLLISION
+// CIRCLE COLLISION
 function checkCircleCollision(player, object) {
     const closestX = Math.max(
         player.x,
@@ -426,7 +488,7 @@ function checkCircleCollision(player, object) {
     );
 }
 
-// PHASE 13: HARMFUL OBJECT COLLISION
+// PHASE 14: HARMFUL OBJECT COLLISION
 function checkHarmfulCollision() {
     harmfulObjects.forEach(object => {
         const collided = checkCircleCollision(
@@ -443,6 +505,8 @@ function checkHarmfulCollision() {
                 "Red Ball Collision!",
                 harmfulCollisionCount
             );
+
+            takeDamage();
         }
 
         if (!collided) {
@@ -451,7 +515,7 @@ function checkHarmfulCollision() {
     });
 }
 
-// PHASE 13: OBSTACLE COLLISION
+// PHASE 14: OBSTACLE COLLISION
 function checkObstacleCollision() {
     obstacles.forEach(obstacle => {
         const collided = checkRectangleCollision(
@@ -468,6 +532,8 @@ function checkObstacleCollision() {
                 "Obstacle Collision!",
                 obstacleCollisionCount
             );
+
+            takeDamage();
         }
 
         if (!collided) {
@@ -536,13 +602,13 @@ document.addEventListener("keyup", event => {
 
 // START GAME
 initializeCoins();
-
 initializeHarmfulObjects();
-
 initializeObstacles();
+
+updateHealthDisplay();
 
 gameLoop();
 
 console.log(
-    "Phase 13: Obstacles Collision Detection initialized!"
+    "Phase 14: Player Lives and Health System initialized!"
 );

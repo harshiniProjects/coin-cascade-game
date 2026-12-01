@@ -13,11 +13,24 @@
 
         <h1>COIN CASCADE</h1>
 
-        <div class="game-info">
-            <span>Score: <span id="score">0</span></span>
-            <span>Time: <span id="timer">60</span></span>
-            <span>Coins: <span id="coinCount">0</span></span>
-        </div>
+       
+<div class="game-info">
+    <span>Score: <span id="score">0</span></span>
+    <span>Time: <span id="timer">60</span></span>
+    <span>Coins: <span id="coinCount">0</span></span>
+    <span>Lives: <span id="lives">❤️❤️❤️</span></span>
+</div>
+
+<div class="health-container">
+    <span>Health:</span>
+
+    <div class="health-background">
+        <div id="healthBar" class="health-bar"></div>
+    </div>
+
+    <span id="healthText">100%</span>
+</div>
+
 
         <canvas id="gameCanvas" width="800" height="500"></canvas>
 

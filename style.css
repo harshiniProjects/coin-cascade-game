@@ -52,3 +52,33 @@ canvas {
     color: #CBD5E1;
     font-size: 15px;
 }
+
+/* PHASE 14 - HEALTH BAR */
+
+.health-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin: 12px 0;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+}
+
+.health-background {
+    width: 220px;
+    height: 16px;
+    background: #39465A;
+    border: 1px solid white;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.health-bar {
+    width: 100%;
+    height: 100%;
+    background: #35D07F;
+    border-radius: 20px;
+    transition: width 0.3s ease;
+}
