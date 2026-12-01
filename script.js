@@ -1,7 +1,7 @@
 
 /* =====================================
-   COIN CASCADE - PHASE 20
-   DIFFICULTY MANAGEMENT
+   COIN CASCADE - PHASE 21
+   GAME OVER SCREEN
 ===================================== */
 
 const canvas = document.getElementById("gameCanvas");
@@ -21,6 +21,7 @@ const maxLives = 3;
 let timer = 60;
 let gameRunning = true;
 let timerInterval = null;
+let gameOver = false;
 
 let invulnerableUntil = 0;
 
@@ -32,48 +33,13 @@ let currentLevel = 1;
 const coinsPerLevel = 10;
 const maxLevel = 5;
 
-// PHASE 20: DIFFICULTY SETTINGS
+// DIFFICULTY SETTINGS
 const difficultySettings = {
-    1: {
-        coinCount: 5,
-        redBallCount: 3,
-        coinSpeed: 2,
-        redSpeed: 2.5,
-        obstacleSpeed: 2,
-        label: "EASY"
-    },
-    2: {
-        coinCount: 6,
-        redBallCount: 3,
-        coinSpeed: 2.5,
-        redSpeed: 3,
-        obstacleSpeed: 2.3,
-        label: "MEDIUM"
-    },
-    3: {
-        coinCount: 7,
-        redBallCount: 4,
-        coinSpeed: 3,
-        redSpeed: 3.5,
-        obstacleSpeed: 2.6,
-        label: "MEDIUM"
-    },
-    4: {
-        coinCount: 8,
-        redBallCount: 5,
-        coinSpeed: 3.5,
-        redSpeed: 4,
-        obstacleSpeed: 3,
-        label: "HARD"
-    },
-    5: {
-        coinCount: 9,
-        redBallCount: 6,
-        coinSpeed: 4,
-        redSpeed: 4.5,
-        obstacleSpeed: 3.5,
-        label: "VERY HARD"
-    }
+    1: { coinCount: 5, redBallCount: 3, coinSpeed: 2, redSpeed: 2.5, obstacleSpeed: 2, label: "EASY" },
+    2: { coinCount: 6, redBallCount: 3, coinSpeed: 2.5, redSpeed: 3, obstacleSpeed: 2.3, label: "MEDIUM" },
+    3: { coinCount: 7, redBallCount: 4, coinSpeed: 3, redSpeed: 3.5, obstacleSpeed: 2.6, label: "MEDIUM" },
+    4: { coinCount: 8, redBallCount: 5, coinSpeed: 3.5, redSpeed: 4, obstacleSpeed: 3, label: "HARD" },
+    5: { coinCount: 9, redBallCount: 6, coinSpeed: 4, redSpeed: 4.5, obstacleSpeed: 3.5, label: "VERY HARD" }
 };
 
 // BONUS MILESTONES
@@ -93,6 +59,12 @@ const healthBar = document.getElementById("healthBar");
 const healthText = document.getElementById("healthText");
 const levelElement = document.getElementById("level");
 const difficultyElement = document.getElementById("difficulty");
+
+const gameOverScreen = document.getElementById("gameOverScreen");
+const gameOverReason = document.getElementById("gameOverReason");
+const finalScoreElement = document.getElementById("finalScore");
+const finalCoinsElement = document.getElementById("finalCoins");
+const finalLevelElement = document.getElementById("finalLevel");
 
 // PLAYER
 const player = {
@@ -133,14 +105,11 @@ function calculateScore() {
 
         awardedBonuses.add(coinCount);
 
-        console.log("BONUS UNLOCKED!");
-        console.log("Bonus Points:", bonus);
-        console.log("Total Bonus:", bonusScore);
+        console.log("BONUS UNLOCKED:", bonus);
     }
 
     updateScoreDisplay();
 
-    console.log("Coins Collected:", coinCount);
     console.log("Total Score:", score);
 }
 
@@ -166,65 +135,8 @@ function checkLevelProgression() {
         updateLevelDisplay();
         applyDifficulty();
 
-        console.log("LEVEL UP!");
-        console.log("Current Level:", currentLevel);
+        console.log("LEVEL UP:", currentLevel);
     }
-}
-
-// =====================================
-// PHASE 20: DIFFICULTY MANAGEMENT
-// =====================================
-
-function applyDifficulty() {
-    const settings = difficultySettings[currentLevel];
-
-    // Update difficulty label
-    if (difficultyElement) {
-        difficultyElement.textContent = settings.label;
-    }
-
-    // Update golden ball count
-    while (coins.length < settings.coinCount) {
-        coins.push(createCoin());
-    }
-
-    // Remove extra golden balls if required
-    while (coins.length > settings.coinCount) {
-        coins.pop();
-    }
-
-    // Update golden ball speeds
-    coins.forEach(coin => {
-        coin.speed = settings.coinSpeed +
-            Math.random() * 0.8;
-    });
-
-    // Update red ball count
-    while (harmfulObjects.length < settings.redBallCount) {
-        harmfulObjects.push(createHarmfulObject());
-    }
-
-    while (harmfulObjects.length > settings.redBallCount) {
-        harmfulObjects.pop();
-    }
-
-    // Update red ball speeds
-    harmfulObjects.forEach(object => {
-        object.speed = settings.redSpeed +
-            Math.random() * 0.8;
-    });
-
-    // Update obstacle speed
-    obstacles.forEach(obstacle => {
-        obstacle.speed = settings.obstacleSpeed +
-            Math.random() * 0.5;
-    });
-
-    console.log("DIFFICULTY UPDATED!");
-    console.log("Level:", currentLevel);
-    console.log("Difficulty:", settings.label);
-    console.log("Golden Balls:", coins.length);
-    console.log("Red Balls:", harmfulObjects.length);
 }
 
 // =====================================
@@ -303,12 +215,53 @@ function initializeObstacles() {
 }
 
 // =====================================
+// DIFFICULTY MANAGEMENT
+// =====================================
+
+function applyDifficulty() {
+    const settings = difficultySettings[currentLevel];
+
+    if (difficultyElement) {
+        difficultyElement.textContent = settings.label;
+    }
+
+    while (coins.length < settings.coinCount) {
+        coins.push(createCoin());
+    }
+
+    while (coins.length > settings.coinCount) {
+        coins.pop();
+    }
+
+    coins.forEach(coin => {
+        coin.speed = settings.coinSpeed + Math.random() * 0.8;
+    });
+
+    while (harmfulObjects.length < settings.redBallCount) {
+        harmfulObjects.push(createHarmfulObject());
+    }
+
+    while (harmfulObjects.length > settings.redBallCount) {
+        harmfulObjects.pop();
+    }
+
+    harmfulObjects.forEach(object => {
+        object.speed = settings.redSpeed + Math.random() * 0.8;
+    });
+
+    obstacles.forEach(obstacle => {
+        obstacle.speed = settings.obstacleSpeed + Math.random() * 0.5;
+    });
+
+    console.log("Difficulty:", settings.label);
+}
+
+// =====================================
 // HEALTH DISPLAY
 // =====================================
 
 function updateHealthDisplay() {
-    const healthPercentage =
-        (playerLives / maxLives) * 100;
+    const healthPercentage = (playerLives / maxLives) * 100;
 
     livesElement.textContent =
         "❤️".repeat(playerLives) +
@@ -327,10 +280,36 @@ function updateHealthDisplay() {
 }
 
 // =====================================
-// DAMAGE SYSTEM
+// PHASE 21: GAME OVER SYSTEM
 // =====================================
 
+function showGameOver(reason) {
+    if (gameOver) return;
+
+    gameOver = true;
+    gameRunning = false;
+
+    clearInterval(timerInterval);
+
+    keys.left = false;
+    keys.right = false;
+
+    gameOverReason.textContent = reason;
+
+    finalScoreElement.textContent = score;
+    finalCoinsElement.textContent = coinCount;
+    finalLevelElement.textContent = currentLevel;
+
+    gameOverScreen.classList.remove("hidden");
+
+    console.log("GAME OVER!");
+    console.log("Reason:", reason);
+    console.log("Final Score:", score);
+}
+
 function takeDamage() {
+    if (gameOver) return false;
+
     const currentTime = Date.now();
 
     if (currentTime < invulnerableUntil) {
@@ -347,6 +326,10 @@ function takeDamage() {
         console.log("Player Hit!");
         console.log("Remaining Lives:", playerLives);
 
+        if (playerLives <= 0) {
+            showGameOver("No Lives Left!");
+        }
+
         return true;
     }
 
@@ -360,11 +343,8 @@ function takeDamage() {
 function updateTimerDisplay() {
     timerElement.textContent = timer;
 
-    if (timer <= 10) {
-        timerElement.style.color = "#FF3333";
-    } else {
-        timerElement.style.color = "#FFFFFF";
-    }
+    timerElement.style.color =
+        timer <= 10 ? "#FF3333" : "#FFFFFF";
 }
 
 function startTimer() {
@@ -373,7 +353,7 @@ function startTimer() {
     updateTimerDisplay();
 
     timerInterval = setInterval(() => {
-        if (!gameRunning) {
+        if (!gameRunning || gameOver) {
             clearInterval(timerInterval);
             return;
         }
@@ -385,17 +365,9 @@ function startTimer() {
 
         if (timer <= 0) {
             timer = 0;
-            gameRunning = false;
-
-            clearInterval(timerInterval);
-
             updateTimerDisplay();
 
-            keys.left = false;
-            keys.right = false;
-
-            console.log("Game Time Completed!");
-            console.log("Final Score:", score);
+            showGameOver("Time's Up!");
         }
     }, 1000);
 }
@@ -405,9 +377,7 @@ function startTimer() {
 // =====================================
 
 function drawBackground() {
-    const gradient = ctx.createLinearGradient(
-        0, 0, 0, GAME_HEIGHT
-    );
+    const gradient = ctx.createLinearGradient(0, 0, 0, GAME_HEIGHT);
 
     gradient.addColorStop(0, "#101B35");
     gradient.addColorStop(1, "#263F60");
@@ -471,22 +441,12 @@ function drawPlayer() {
 
     ctx.fillStyle = player.color;
 
-    ctx.fillRect(
-        player.x,
-        player.y,
-        player.width,
-        player.height
-    );
+    ctx.fillRect(player.x, player.y, player.width, player.height);
 
     ctx.strokeStyle = "#FFFFFF";
     ctx.lineWidth = 3;
 
-    ctx.strokeRect(
-        player.x,
-        player.y,
-        player.width,
-        player.height
-    );
+    ctx.strokeRect(player.x, player.y, player.width, player.height);
 
     ctx.fillStyle = "#D99A00";
 
@@ -505,35 +465,16 @@ function drawPlayer() {
 function drawCoins() {
     coins.forEach(coin => {
         ctx.beginPath();
-
-        ctx.arc(
-            coin.x,
-            coin.y,
-            coin.radius + 5,
-            0,
-            Math.PI * 2
-        );
-
+        ctx.arc(coin.x, coin.y, coin.radius + 5, 0, Math.PI * 2);
         ctx.fillStyle = "rgba(255, 215, 0, 0.18)";
         ctx.fill();
 
         ctx.beginPath();
-
-        ctx.arc(
-            coin.x,
-            coin.y,
-            coin.radius,
-            0,
-            Math.PI * 2
-        );
+        ctx.arc(coin.x, coin.y, coin.radius, 0, Math.PI * 2);
 
         const gradient = ctx.createRadialGradient(
-            coin.x - 5,
-            coin.y - 5,
-            2,
-            coin.x,
-            coin.y,
-            coin.radius
+            coin.x - 5, coin.y - 5, 2,
+            coin.x, coin.y, coin.radius
         );
 
         gradient.addColorStop(0, "#FFF6A5");
@@ -563,28 +504,12 @@ function drawCoins() {
 function drawHarmfulObjects() {
     harmfulObjects.forEach(object => {
         ctx.beginPath();
-
-        ctx.arc(
-            object.x,
-            object.y,
-            object.radius + 4,
-            0,
-            Math.PI * 2
-        );
-
+        ctx.arc(object.x, object.y, object.radius + 4, 0, Math.PI * 2);
         ctx.fillStyle = "rgba(255, 50, 50, 0.15)";
         ctx.fill();
 
         ctx.beginPath();
-
-        ctx.arc(
-            object.x,
-            object.y,
-            object.radius,
-            0,
-            Math.PI * 2
-        );
-
+        ctx.arc(object.x, object.y, object.radius, 0, Math.PI * 2);
         ctx.fillStyle = object.color;
         ctx.fill();
 
@@ -610,20 +535,16 @@ function drawObstacles() {
         ctx.fillStyle = obstacle.color;
 
         ctx.fillRect(
-            obstacle.x,
-            obstacle.y,
-            obstacle.width,
-            obstacle.height
+            obstacle.x, obstacle.y,
+            obstacle.width, obstacle.height
         );
 
         ctx.strokeStyle = "#FFD0A8";
         ctx.lineWidth = 2;
 
         ctx.strokeRect(
-            obstacle.x,
-            obstacle.y,
-            obstacle.width,
-            obstacle.height
+            obstacle.x, obstacle.y,
+            obstacle.width, obstacle.height
         );
 
         ctx.strokeStyle = "#542A17";
@@ -632,11 +553,7 @@ function drawObstacles() {
         for (let i = 10; i < obstacle.width; i += 20) {
             ctx.beginPath();
 
-            ctx.moveTo(
-                obstacle.x + i,
-                obstacle.y + 2
-            );
-
+            ctx.moveTo(obstacle.x + i, obstacle.y + 2);
             ctx.lineTo(
                 obstacle.x + i - 8,
                 obstacle.y + obstacle.height - 2
@@ -652,24 +569,15 @@ function drawObstacles() {
 // =====================================
 
 function updatePlayer() {
-    if (keys.left) {
-        player.x -= player.speed;
-    }
-
-    if (keys.right) {
-        player.x += player.speed;
-    }
+    if (keys.left) player.x -= player.speed;
+    if (keys.right) player.x += player.speed;
 
     player.x = Math.max(0, player.x);
-
-    player.x = Math.min(
-        GAME_WIDTH - player.width,
-        player.x
-    );
+    player.x = Math.min(GAME_WIDTH - player.width, player.x);
 }
 
 // =====================================
-// GOLDEN BALL MOVEMENT
+// OBJECT MOVEMENT
 // =====================================
 
 function updateCoins() {
@@ -678,16 +586,10 @@ function updateCoins() {
 
         if (coin.y - coin.radius > 460) {
             coin.y = -coin.radius;
-
-            coin.x = Math.random() *
-                (GAME_WIDTH - 40) + 20;
+            coin.x = Math.random() * (GAME_WIDTH - 40) + 20;
         }
     });
 }
-
-// =====================================
-// RED BALL MOVEMENT
-// =====================================
 
 function updateHarmfulObjects() {
     harmfulObjects.forEach(object => {
@@ -695,18 +597,11 @@ function updateHarmfulObjects() {
 
         if (object.y - object.radius > 460) {
             object.y = -object.radius;
-
-            object.x = Math.random() *
-                (GAME_WIDTH - 40) + 20;
-
+            object.x = Math.random() * (GAME_WIDTH - 40) + 20;
             object.hit = false;
         }
     });
 }
-
-// =====================================
-// OBSTACLE MOVEMENT
-// =====================================
 
 function updateObstacles() {
     obstacles.forEach(obstacle => {
@@ -714,10 +609,7 @@ function updateObstacles() {
 
         if (obstacle.y > 460) {
             obstacle.y = -obstacle.height;
-
-            obstacle.x = Math.random() *
-                (GAME_WIDTH - obstacle.width);
-
+            obstacle.x = Math.random() * (GAME_WIDTH - obstacle.width);
             obstacle.hit = false;
         }
     });
@@ -731,43 +623,30 @@ function collectGoldenBall(coin) {
     coinCount++;
 
     calculateScore();
-
     checkLevelProgression();
 
-    console.log("Golden Ball Collected!");
-
     coin.y = -coin.radius;
+    coin.x = Math.random() * (GAME_WIDTH - 40) + 20;
 
-    coin.x = Math.random() *
-        (GAME_WIDTH - 40) + 20;
+    console.log("Golden Ball Collected!");
 }
 
 function checkCoinCollision() {
     coins.forEach(coin => {
         const closestX = Math.max(
             player.x,
-            Math.min(
-                coin.x,
-                player.x + player.width
-            )
+            Math.min(coin.x, player.x + player.width)
         );
 
         const closestY = Math.max(
             player.y,
-            Math.min(
-                coin.y,
-                player.y + player.height
-            )
+            Math.min(coin.y, player.y + player.height)
         );
 
         const dx = coin.x - closestX;
         const dy = coin.y - closestY;
 
-        const distance = Math.sqrt(
-            dx * dx + dy * dy
-        );
-
-        if (distance <= coin.radius) {
+        if (dx * dx + dy * dy <= coin.radius * coin.radius) {
             collectGoldenBall(coin);
         }
     });
@@ -789,18 +668,12 @@ function checkRectangleCollision(a, b) {
 function checkCircleCollision(player, object) {
     const closestX = Math.max(
         player.x,
-        Math.min(
-            object.x,
-            player.x + player.width
-        )
+        Math.min(object.x, player.x + player.width)
     );
 
     const closestY = Math.max(
         player.y,
-        Math.min(
-            object.y,
-            player.y + player.height
-        )
+        Math.min(object.y, player.y + player.height)
     );
 
     const dx = object.x - closestX;
@@ -818,20 +691,11 @@ function checkCircleCollision(player, object) {
 
 function checkHarmfulCollision() {
     harmfulObjects.forEach(object => {
-        const collided = checkCircleCollision(
-            player,
-            object
-        );
+        const collided = checkCircleCollision(player, object);
 
         if (collided && !object.hit) {
             object.hit = true;
-
             harmfulCollisionCount++;
-
-            console.log(
-                "Red Ball Collision:",
-                harmfulCollisionCount
-            );
 
             takeDamage();
         }
@@ -848,20 +712,11 @@ function checkHarmfulCollision() {
 
 function checkObstacleCollision() {
     obstacles.forEach(obstacle => {
-        const collided = checkRectangleCollision(
-            player,
-            obstacle
-        );
+        const collided = checkRectangleCollision(player, obstacle);
 
         if (collided && !obstacle.hit) {
             obstacle.hit = true;
-
             obstacleCollisionCount++;
-
-            console.log(
-                "Obstacle Collision:",
-                obstacleCollisionCount
-            );
 
             takeDamage();
         }
@@ -885,7 +740,6 @@ function renderGame() {
     drawCoins();
     drawHarmfulObjects();
     drawObstacles();
-
     drawPlayer();
 }
 
@@ -894,7 +748,7 @@ function renderGame() {
 // =====================================
 
 function gameLoop() {
-    if (gameRunning) {
+    if (gameRunning && !gameOver) {
         updatePlayer();
         updateCoins();
         updateHarmfulObjects();
@@ -915,7 +769,7 @@ function gameLoop() {
 // =====================================
 
 document.addEventListener("keydown", event => {
-    if (!gameRunning) return;
+    if (!gameRunning || gameOver) return;
 
     if (event.key === "ArrowLeft") {
         keys.left = true;
@@ -929,13 +783,8 @@ document.addEventListener("keydown", event => {
 });
 
 document.addEventListener("keyup", event => {
-    if (event.key === "ArrowLeft") {
-        keys.left = false;
-    }
-
-    if (event.key === "ArrowRight") {
-        keys.right = false;
-    }
+    if (event.key === "ArrowLeft") keys.left = false;
+    if (event.key === "ArrowRight") keys.right = false;
 });
 
 // =====================================
@@ -955,6 +804,4 @@ applyDifficulty();
 gameLoop();
 startTimer();
 
-console.log(
-    "Phase 20: Difficulty Management Initialized!"
-);
+console.log("Phase 21: Game Over Screen Initialized!");
