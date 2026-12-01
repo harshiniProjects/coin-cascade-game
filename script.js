@@ -1,7 +1,7 @@
 
 /* =====================================
-   COIN CASCADE - PHASE 19
-   LEVEL PROGRESSION SYSTEM
+   COIN CASCADE - PHASE 20
+   DIFFICULTY MANAGEMENT
 ===================================== */
 
 const canvas = document.getElementById("gameCanvas");
@@ -27,10 +27,54 @@ let invulnerableUntil = 0;
 let harmfulCollisionCount = 0;
 let obstacleCollisionCount = 0;
 
-// PHASE 19: LEVEL VARIABLES
+// LEVEL VARIABLES
 let currentLevel = 1;
 const coinsPerLevel = 10;
 const maxLevel = 5;
+
+// PHASE 20: DIFFICULTY SETTINGS
+const difficultySettings = {
+    1: {
+        coinCount: 5,
+        redBallCount: 3,
+        coinSpeed: 2,
+        redSpeed: 2.5,
+        obstacleSpeed: 2,
+        label: "EASY"
+    },
+    2: {
+        coinCount: 6,
+        redBallCount: 3,
+        coinSpeed: 2.5,
+        redSpeed: 3,
+        obstacleSpeed: 2.3,
+        label: "MEDIUM"
+    },
+    3: {
+        coinCount: 7,
+        redBallCount: 4,
+        coinSpeed: 3,
+        redSpeed: 3.5,
+        obstacleSpeed: 2.6,
+        label: "MEDIUM"
+    },
+    4: {
+        coinCount: 8,
+        redBallCount: 5,
+        coinSpeed: 3.5,
+        redSpeed: 4,
+        obstacleSpeed: 3,
+        label: "HARD"
+    },
+    5: {
+        coinCount: 9,
+        redBallCount: 6,
+        coinSpeed: 4,
+        redSpeed: 4.5,
+        obstacleSpeed: 3.5,
+        label: "VERY HARD"
+    }
+};
 
 // BONUS MILESTONES
 const bonusMilestones = {
@@ -48,6 +92,7 @@ const livesElement = document.getElementById("lives");
 const healthBar = document.getElementById("healthBar");
 const healthText = document.getElementById("healthText");
 const levelElement = document.getElementById("level");
+const difficultyElement = document.getElementById("difficulty");
 
 // PLAYER
 const player = {
@@ -66,7 +111,7 @@ const keys = {
 };
 
 // =====================================
-// PHASE 18: SCORE SYSTEM
+// SCORE SYSTEM
 // =====================================
 
 function updateScoreDisplay() {
@@ -100,7 +145,7 @@ function calculateScore() {
 }
 
 // =====================================
-// PHASE 19: LEVEL PROGRESSION
+// LEVEL PROGRESSION
 // =====================================
 
 function updateLevelDisplay() {
@@ -119,37 +164,67 @@ function checkLevelProgression() {
         currentLevel = newLevel;
 
         updateLevelDisplay();
-        applyLevelDifficulty();
+        applyDifficulty();
 
         console.log("LEVEL UP!");
         console.log("Current Level:", currentLevel);
     }
 }
 
-function applyLevelDifficulty() {
-    // Golden ball speed increases
+// =====================================
+// PHASE 20: DIFFICULTY MANAGEMENT
+// =====================================
+
+function applyDifficulty() {
+    const settings = difficultySettings[currentLevel];
+
+    // Update difficulty label
+    if (difficultyElement) {
+        difficultyElement.textContent = settings.label;
+    }
+
+    // Update golden ball count
+    while (coins.length < settings.coinCount) {
+        coins.push(createCoin());
+    }
+
+    // Remove extra golden balls if required
+    while (coins.length > settings.coinCount) {
+        coins.pop();
+    }
+
+    // Update golden ball speeds
     coins.forEach(coin => {
-        coin.speed = Math.min(
-            coin.speed + 0.5,
-            6
-        );
+        coin.speed = settings.coinSpeed +
+            Math.random() * 0.8;
     });
 
-    // Red ball speed increases
+    // Update red ball count
+    while (harmfulObjects.length < settings.redBallCount) {
+        harmfulObjects.push(createHarmfulObject());
+    }
+
+    while (harmfulObjects.length > settings.redBallCount) {
+        harmfulObjects.pop();
+    }
+
+    // Update red ball speeds
     harmfulObjects.forEach(object => {
-        object.speed = Math.min(
-            object.speed + 0.5,
-            7
-        );
+        object.speed = settings.redSpeed +
+            Math.random() * 0.8;
     });
 
-    // Obstacles speed increases slightly
+    // Update obstacle speed
     obstacles.forEach(obstacle => {
-        obstacle.speed = Math.min(
-            obstacle.speed + 0.3,
-            5
-        );
+        obstacle.speed = settings.obstacleSpeed +
+            Math.random() * 0.5;
     });
+
+    console.log("DIFFICULTY UPDATED!");
+    console.log("Level:", currentLevel);
+    console.log("Difficulty:", settings.label);
+    console.log("Golden Balls:", coins.length);
+    console.log("Red Balls:", harmfulObjects.length);
 }
 
 // =====================================
@@ -306,8 +381,6 @@ function startTimer() {
         if (timer > 0) {
             timer--;
             updateTimerDisplay();
-
-            console.log("Time Remaining:", timer);
         }
 
         if (timer <= 0) {
@@ -877,10 +950,11 @@ updateScoreDisplay();
 updateHealthDisplay();
 updateTimerDisplay();
 updateLevelDisplay();
+applyDifficulty();
 
 gameLoop();
 startTimer();
 
 console.log(
-    "Phase 19: Level Progression System Initialized!"
+    "Phase 20: Difficulty Management Initialized!"
 );

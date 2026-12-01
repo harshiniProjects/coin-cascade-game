@@ -85,5 +85,8 @@ canvas {
 #level {
     color: #FFD54A;
     font-weight: bold;
-    font-size: 18px;
+}
+#difficulty {
+    color: #FFD54A;
+    font-weight: bold;
 }
