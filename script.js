@@ -32,52 +32,95 @@ const coin = {
     speed: 3
 };
 
-// Update coin position
-function updateCoin() {
 
-    // Move coin downward
-    coin.y += coin.speed;
+// =====================================
+// PHASE 09 - MULTIPLE COIN GENERATION
+// =====================================
 
-    // Reset coin when it reaches bottom
-    if (coin.y - coin.radius >= 460) {
+// Coin collection
+const coins = [];
 
-        coin.y = -coin.radius;
+// Create coin
+function createCoin() {
 
-        // Random horizontal position
-        coin.x = Math.random() *
-            (GAME_WIDTH - coin.radius * 2) +
-            coin.radius;
+    return {
+        x: Math.random() * (GAME_WIDTH - 40) + 20,
+        y: Math.random() * -500,
+        radius: 15,
+        speed: Math.random() * 2 + 2,
+        color: "#FFD700"
+    };
+
+}
+
+// Generate 5 coins
+function initializeCoins() {
+
+    coins.length = 0;
+
+    for (let i = 0; i < 5; i++) {
+        coins.push(createCoin());
     }
+
 }
 
-// Draw coin
-function drawCoin() {
+// Update all coins
+function updateCoins() {
 
-    ctx.beginPath();
+    coins.forEach(coin => {
 
-    ctx.arc(
-        coin.x,
-        coin.y,
-        coin.radius,
-        0,
-        Math.PI * 2
-    );
+        coin.y += coin.speed;
 
-    ctx.fillStyle = coin.color;
-    ctx.fill();
+        if (coin.y - coin.radius > 460) {
 
-    ctx.strokeStyle = coin.borderColor;
-    ctx.lineWidth = 3;
-    ctx.stroke();
+            coin.y = -coin.radius;
 
-    ctx.fillStyle = "#A66B00";
-    ctx.font = "bold 18px Arial";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
+            coin.x = Math.random() *
+                (GAME_WIDTH - 40) + 20;
 
-    ctx.fillText("$", coin.x, coin.y);
+        }
+
+    });
+
 }
 
+// Draw all coins
+function drawCoins() {
+
+    coins.forEach(coin => {
+
+        ctx.beginPath();
+
+        ctx.arc(
+            coin.x,
+            coin.y,
+            coin.radius,
+            0,
+            Math.PI * 2
+        );
+
+        ctx.fillStyle = coin.color;
+        ctx.fill();
+
+        ctx.strokeStyle = "#FFF2A6";
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        ctx.fillStyle = "#A66B00";
+        ctx.font = "bold 18px Arial";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+
+        ctx.fillText("$", coin.x, coin.y);
+
+    });
+
+}
+
+// Initialize coins
+initializeCoins();
+
+console.log("Phase 09: Multiple coins generated!");
 
 // BACKGROUND
 function drawBackground() {
@@ -178,7 +221,7 @@ function renderGame() {
     drawGameTitle();
     drawGround();
     drawPlayer();
-    drawCoin();
+    drawCoins();
 }
 
 // =====================================
@@ -246,7 +289,7 @@ function updatePlayer() {
 function gameLoop() {
 
     updatePlayer();
-    updateCoin();
+    updateCoins();
     renderGame();
 
     requestAnimationFrame(gameLoop);
