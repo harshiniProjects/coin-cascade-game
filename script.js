@@ -278,7 +278,76 @@ function updateHealthDisplay() {
         healthBar.style.background = "#35D07F";
     }
 }
+// =====================================
+// PHASE 22 - RESTART AND REPLAY OPTION
+// =====================================
 
+const restartBtn = document.getElementById("restartBtn");
+
+function restartGame() {
+
+    // RESET GAME STATUS
+    score = 0;
+    coinCount = 0;
+    bonusScore = 0;
+
+    // RESET PLAYER HEALTH
+    playerLives = maxLives;
+
+    // RESET TIMER AND LEVEL
+    timer = 60;
+    currentLevel = 1;
+
+    // RESET GAME STATE
+    gameOver = false;
+    gameRunning = true;
+
+    invulnerableUntil = 0;
+    harmfulCollisionCount = 0;
+    obstacleCollisionCount = 0;
+
+    // RESET BONUS MILESTONES
+    awardedBonuses.clear();
+
+    // RESET PLAYER POSITION
+    player.x = 350;
+    player.y = 405;
+
+    // RESET KEYBOARD CONTROLS
+    keys.left = false;
+    keys.right = false;
+
+    // RESET GAME OBJECTS
+    coins.length = 0;
+    harmfulObjects.length = 0;
+    obstacles.length = 0;
+
+    // RECREATE OBJECTS
+    initializeCoins();
+    initializeHarmfulObjects();
+    initializeObstacles();
+
+    // RESET DIFFICULTY
+    applyDifficulty();
+
+    // UPDATE GAME DISPLAY
+    updateScoreDisplay();
+    updateHealthDisplay();
+    updateTimerDisplay();
+    updateLevelDisplay();
+
+    // HIDE GAME OVER SCREEN
+    gameOverScreen.classList.add("hidden");
+
+    // RESET TIMER
+    clearInterval(timerInterval);
+    startTimer();
+
+    console.log("Game Restarted!");
+}
+
+// PLAY AGAIN BUTTON
+restartBtn.addEventListener("click", restartGame);
 // =====================================
 // PHASE 21: GAME OVER SYSTEM
 // =====================================

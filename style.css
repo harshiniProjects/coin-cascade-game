@@ -151,3 +151,20 @@ canvas {
     color: #D5DFEF;
     font-size: 13px;
 }
+.restart-button {
+    padding: 12px 28px;
+    border: none;
+    border-radius: 8px;
+    background: #FFD54A;
+    color: #172746;
+    font-weight: bold;
+    cursor: pointer;
+    font-size: 16px;
+    margin-top: 15px;
+    transition: 0.3s;
+}
+
+.restart-button:hover {
+    background: #fff0a0;
+    transform: scale(1.04);
+}
