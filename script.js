@@ -1,7 +1,7 @@
 
 /* =====================================
-   COIN CASCADE - PHASE 15
-   GAME TIMER
+   COIN CASCADE - PHASE 16
+   GOLDEN BALL COLLECTION SYSTEM
 ===================================== */
 
 const canvas = document.getElementById("gameCanvas");
@@ -50,12 +50,15 @@ const keys = {
     right: false
 };
 
-// COINS
+// =====================================
+// PHASE 16: GOLDEN BALL SYSTEM
+// =====================================
+
 const coins = [];
 
 function createCoin() {
     return {
-        x: Math.random() * 740 + 30,
+        x: Math.random() * (GAME_WIDTH - 40) + 20,
         y: Math.random() * -500,
         radius: 15,
         speed: Math.random() * 2 + 2,
@@ -64,6 +67,8 @@ function createCoin() {
 }
 
 function initializeCoins() {
+    coins.length = 0;
+
     for (let i = 0; i < 5; i++) {
         coins.push(createCoin());
     }
@@ -84,6 +89,8 @@ function createHarmfulObject() {
 }
 
 function initializeHarmfulObjects() {
+    harmfulObjects.length = 0;
+
     for (let i = 0; i < 3; i++) {
         harmfulObjects.push(createHarmfulObject());
     }
@@ -105,6 +112,8 @@ function createObstacle() {
 }
 
 function initializeObstacles() {
+    obstacles.length = 0;
+
     for (let i = 0; i < 3; i++) {
         obstacles.push(createObstacle());
     }
@@ -154,7 +163,7 @@ function takeDamage() {
     }
 }
 
-// PHASE 15: TIMER DISPLAY
+// TIMER DISPLAY
 function updateTimerDisplay() {
     timerElement.textContent = timer;
 
@@ -165,14 +174,13 @@ function updateTimerDisplay() {
     }
 }
 
-// PHASE 15: START TIMER
+// START TIMER
 function startTimer() {
     clearInterval(timerInterval);
 
     updateTimerDisplay();
 
     timerInterval = setInterval(() => {
-
         if (!gameRunning) {
             clearInterval(timerInterval);
             return;
@@ -180,7 +188,6 @@ function startTimer() {
 
         if (timer > 0) {
             timer--;
-
             updateTimerDisplay();
 
             console.log("Time Remaining:", timer);
@@ -200,7 +207,6 @@ function startTimer() {
             console.log("Game Time Completed!");
             console.log("Final Score:", score);
         }
-
     }, 1000);
 }
 
@@ -244,7 +250,7 @@ function drawGameTitle() {
     ctx.font = "16px Arial";
     ctx.fillStyle = "#FFFFFF";
     ctx.fillText(
-        "COLLECT COINS • AVOID HAZARDS",
+        "COLLECT GOLDEN BALLS • AVOID HAZARDS",
         400,
         95
     );
@@ -297,11 +303,24 @@ function drawPlayer() {
     );
 }
 
-// DRAW COINS
+// DRAW GOLDEN BALLS
 function drawCoins() {
     coins.forEach(coin => {
+        // Golden outer glow
         ctx.beginPath();
+        ctx.arc(
+            coin.x,
+            coin.y,
+            coin.radius + 5,
+            0,
+            Math.PI * 2
+        );
 
+        ctx.fillStyle = "rgba(255, 215, 0, 0.18)";
+        ctx.fill();
+
+        // Golden ball
+        ctx.beginPath();
         ctx.arc(
             coin.x,
             coin.y,
@@ -310,14 +329,28 @@ function drawCoins() {
             Math.PI * 2
         );
 
-        ctx.fillStyle = coin.color;
+        const gradient = ctx.createRadialGradient(
+            coin.x - 5,
+            coin.y - 5,
+            2,
+            coin.x,
+            coin.y,
+            coin.radius
+        );
+
+        gradient.addColorStop(0, "#FFF6A5");
+        gradient.addColorStop(0.5, "#FFD700");
+        gradient.addColorStop(1, "#D99A00");
+
+        ctx.fillStyle = gradient;
         ctx.fill();
 
         ctx.strokeStyle = "#FFF2A6";
         ctx.lineWidth = 3;
         ctx.stroke();
 
-        ctx.fillStyle = "#A66B00";
+        // Dollar symbol
+        ctx.fillStyle = "#8A5700";
         ctx.font = "bold 18px Arial";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
@@ -380,11 +413,7 @@ function drawObstacles() {
         ctx.strokeStyle = "#542A17";
         ctx.lineWidth = 4;
 
-        for (
-            let i = 10;
-            i < obstacle.width;
-            i += 20
-        ) {
+        for (let i = 10; i < obstacle.width; i += 20) {
             ctx.beginPath();
 
             ctx.moveTo(
@@ -420,11 +449,12 @@ function updatePlayer() {
     );
 }
 
-// COIN MOVEMENT
+// GOLDEN BALL MOVEMENT
 function updateCoins() {
     coins.forEach(coin => {
         coin.y += coin.speed;
 
+        // Respawn when golden ball reaches the ground
         if (coin.y - coin.radius > 460) {
             coin.y = -coin.radius;
 
@@ -466,17 +496,50 @@ function updateObstacles() {
     });
 }
 
-// COIN COLLISION
+// =====================================
+// PHASE 16: GOLDEN BALL COLLECTION
+// =====================================
+
+function collectGoldenBall(coin) {
+    // Increase score
+    score += 10;
+
+    // Increase collected ball count
+    coinCount++;
+
+    // Update HTML score display
+    scoreElement.textContent = score;
+
+    // Update HTML coin count display
+    coinCountElement.textContent = coinCount;
+
+    console.log("Golden Ball Collected!");
+    console.log("Current Score:", score);
+    console.log("Total Coins:", coinCount);
+
+    // Move collected ball back to the top
+    coin.y = -coin.radius;
+
+    coin.x = Math.random() *
+        (GAME_WIDTH - 40) + 20;
+}
+
 function checkCoinCollision() {
     coins.forEach(coin => {
         const closestX = Math.max(
             player.x,
-            Math.min(coin.x, player.x + player.width)
+            Math.min(
+                coin.x,
+                player.x + player.width
+            )
         );
 
         const closestY = Math.max(
             player.y,
-            Math.min(coin.y, player.y + player.height)
+            Math.min(
+                coin.y,
+                player.y + player.height
+            )
         );
 
         const dx = coin.x - closestX;
@@ -487,18 +550,7 @@ function checkCoinCollision() {
         );
 
         if (distance <= coin.radius) {
-            score += 10;
-            coinCount++;
-
-            scoreElement.textContent = score;
-            coinCountElement.textContent = coinCount;
-
-            coin.y = -coin.radius;
-
-            coin.x = Math.random() *
-                (GAME_WIDTH - 40) + 20;
-
-            console.log("Score:", score);
+            collectGoldenBall(coin);
         }
     });
 }
@@ -517,12 +569,18 @@ function checkRectangleCollision(a, b) {
 function checkCircleCollision(player, object) {
     const closestX = Math.max(
         player.x,
-        Math.min(object.x, player.x + player.width)
+        Math.min(
+            object.x,
+            player.x + player.width
+        )
     );
 
     const closestY = Math.max(
         player.y,
-        Math.min(object.y, player.y + player.height)
+        Math.min(
+            object.y,
+            player.y + player.height
+        )
     );
 
     const dx = object.x - closestX;
@@ -548,7 +606,7 @@ function checkHarmfulCollision() {
             harmfulCollisionCount++;
 
             console.log(
-                "Red Ball Collision!",
+                "Red Ball Collision:",
                 harmfulCollisionCount
             );
 
@@ -575,7 +633,7 @@ function checkObstacleCollision() {
             obstacleCollisionCount++;
 
             console.log(
-                "Obstacle Collision!",
+                "Obstacle Collision:",
                 obstacleCollisionCount
             );
 
@@ -604,7 +662,6 @@ function renderGame() {
 
 // GAME LOOP
 function gameLoop() {
-
     if (gameRunning) {
         updatePlayer();
 
@@ -651,19 +708,17 @@ document.addEventListener("keyup", event => {
     }
 });
 
-// START GAME
+// INITIALIZE GAME
 initializeCoins();
 initializeHarmfulObjects();
 initializeObstacles();
 
 updateHealthDisplay();
-
 updateTimerDisplay();
 
 gameLoop();
-
 startTimer();
 
 console.log(
-    "Phase 15: Game Timer initialized!"
+    "Phase 16: Golden Ball Collection System Initialized!"
 );
