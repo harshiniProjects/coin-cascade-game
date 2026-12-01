@@ -1,7 +1,7 @@
 
 /* =====================================
-   COIN CASCADE - PHASE 17
-   RED BALL COLLISION SYSTEM
+   COIN CASCADE - PHASE 18
+   SCORE CALCULATION ENHANCEMENT
 ===================================== */
 
 const canvas = document.getElementById("gameCanvas");
@@ -13,6 +13,7 @@ const GAME_HEIGHT = 500;
 // GAME VARIABLES
 let score = 0;
 let coinCount = 0;
+let bonusScore = 0;
 
 let playerLives = 3;
 const maxLives = 3;
@@ -25,6 +26,14 @@ let invulnerableUntil = 0;
 
 let harmfulCollisionCount = 0;
 let obstacleCollisionCount = 0;
+
+// BONUS MILESTONES
+const bonusMilestones = {
+    5: 25,
+    10: 50
+};
+
+const awardedBonuses = new Set();
 
 // HTML ELEMENTS
 const scoreElement = document.getElementById("score");
@@ -49,6 +58,42 @@ const keys = {
     left: false,
     right: false
 };
+
+// =====================================
+// PHASE 18: SCORE SYSTEM
+// =====================================
+
+function updateScoreDisplay() {
+    scoreElement.textContent = score;
+    coinCountElement.textContent = coinCount;
+}
+
+function calculateScore() {
+    // Normal golden ball points
+    score += 10;
+
+    // Check bonus milestones
+    if (
+        bonusMilestones[coinCount] !== undefined &&
+        !awardedBonuses.has(coinCount)
+    ) {
+        const bonus = bonusMilestones[coinCount];
+
+        score += bonus;
+        bonusScore += bonus;
+
+        awardedBonuses.add(coinCount);
+
+        console.log("BONUS UNLOCKED!");
+        console.log("Bonus Points:", bonus);
+        console.log("Total Bonus:", bonusScore);
+    }
+
+    updateScoreDisplay();
+
+    console.log("Coins Collected:", coinCount);
+    console.log("Total Score:", score);
+}
 
 // =====================================
 // GOLDEN BALLS
@@ -137,11 +182,8 @@ function updateHealthDisplay() {
         "❤️".repeat(playerLives) +
         "🖤".repeat(maxLives - playerLives);
 
-    healthBar.style.width =
-        healthPercentage + "%";
-
-    healthText.textContent =
-        healthPercentage + "%";
+    healthBar.style.width = healthPercentage + "%";
+    healthText.textContent = healthPercentage + "%";
 
     if (playerLives <= 1) {
         healthBar.style.background = "#FF3333";
@@ -159,7 +201,6 @@ function updateHealthDisplay() {
 function takeDamage() {
     const currentTime = Date.now();
 
-    // Prevent repeated damage during protection time
     if (currentTime < invulnerableUntil) {
         return false;
     }
@@ -167,7 +208,6 @@ function takeDamage() {
     if (playerLives > 0) {
         playerLives--;
 
-        // 1-second protection after being hit
         invulnerableUntil = currentTime + 1000;
 
         updateHealthDisplay();
@@ -268,6 +308,7 @@ function drawGameTitle() {
     ctx.fillStyle = "#FFD54A";
     ctx.font = "bold 32px Arial";
     ctx.textAlign = "center";
+
     ctx.fillText("COIN CASCADE", 400, 65);
 
     ctx.font = "16px Arial";
@@ -294,7 +335,6 @@ function drawGround() {
 // =====================================
 
 function drawPlayer() {
-    // Blink effect after collision
     if (
         Date.now() < invulnerableUntil &&
         Math.floor(Date.now() / 100) % 2 === 0
@@ -532,7 +572,6 @@ function updateHarmfulObjects() {
             object.x = Math.random() *
                 (GAME_WIDTH - 40) + 20;
 
-            // Reset collision state after respawn
             object.hit = false;
         }
     });
@@ -558,19 +597,16 @@ function updateObstacles() {
 }
 
 // =====================================
-// GOLDEN BALL COLLECTION
+// PHASE 18: GOLDEN BALL COLLECTION
 // =====================================
 
 function collectGoldenBall(coin) {
-    score += 10;
     coinCount++;
 
-    scoreElement.textContent = score;
-    coinCountElement.textContent = coinCount;
+    // Calculate normal and bonus points
+    calculateScore();
 
     console.log("Golden Ball Collected!");
-    console.log("Score:", score);
-    console.log("Coins:", coinCount);
 
     // Respawn collected ball
     coin.y = -coin.radius;
@@ -611,7 +647,7 @@ function checkCoinCollision() {
 }
 
 // =====================================
-// COLLISION DETECTION FUNCTIONS
+// COLLISION DETECTION
 // =====================================
 
 function checkRectangleCollision(a, b) {
@@ -650,7 +686,7 @@ function checkCircleCollision(player, object) {
 }
 
 // =====================================
-// PHASE 17: RED BALL COLLISION SYSTEM
+// RED BALL COLLISION
 // =====================================
 
 function checkHarmfulCollision() {
@@ -660,27 +696,19 @@ function checkHarmfulCollision() {
             object
         );
 
-        // First contact with this red ball
         if (collided && !object.hit) {
             object.hit = true;
 
             harmfulCollisionCount++;
 
             console.log(
-                "Red Ball Collision!",
+                "Red Ball Collision:",
                 harmfulCollisionCount
             );
 
-            const damageApplied = takeDamage();
-
-            if (damageApplied) {
-                console.log("Red Ball Damage Applied!");
-            } else {
-                console.log("Player Is Temporarily Protected!");
-            }
+            takeDamage();
         }
 
-        // Allow another collision after separation
         if (!collided) {
             object.hit = false;
         }
@@ -704,7 +732,7 @@ function checkObstacleCollision() {
             obstacleCollisionCount++;
 
             console.log(
-                "Obstacle Collision!",
+                "Obstacle Collision:",
                 obstacleCollisionCount
             );
 
@@ -796,6 +824,7 @@ initializeCoins();
 initializeHarmfulObjects();
 initializeObstacles();
 
+updateScoreDisplay();
 updateHealthDisplay();
 updateTimerDisplay();
 
@@ -803,5 +832,5 @@ gameLoop();
 startTimer();
 
 console.log(
-    "Phase 17: Red Ball Collision System Initialized!"
+    "Phase 18: Score Calculation Enhancement Initialized!"
 );
