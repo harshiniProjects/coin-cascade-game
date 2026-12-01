@@ -17,23 +17,42 @@ const player = {
     color: "#FFD54A"
 };
 
+
 // =====================================
-// PHASE 07 - COIN OBJECT CREATION
+// PHASE 08 - COIN FALLING ANIMATION
 // =====================================
 
 // Coin object
 const coin = {
     x: 400,
-    y: 180,
+    y: 150,
     radius: 15,
     color: "#FFD700",
-    borderColor: "#FFF2A6"
+    borderColor: "#FFF2A6",
+    speed: 3
 };
+
+// Update coin position
+function updateCoin() {
+
+    // Move coin downward
+    coin.y += coin.speed;
+
+    // Reset coin when it reaches bottom
+    if (coin.y - coin.radius >= 460) {
+
+        coin.y = -coin.radius;
+
+        // Random horizontal position
+        coin.x = Math.random() *
+            (GAME_WIDTH - coin.radius * 2) +
+            coin.radius;
+    }
+}
 
 // Draw coin
 function drawCoin() {
 
-    // Outer coin
     ctx.beginPath();
 
     ctx.arc(
@@ -47,25 +66,18 @@ function drawCoin() {
     ctx.fillStyle = coin.color;
     ctx.fill();
 
-    // Coin border
     ctx.strokeStyle = coin.borderColor;
     ctx.lineWidth = 3;
     ctx.stroke();
 
-    // Inner coin symbol
     ctx.fillStyle = "#A66B00";
     ctx.font = "bold 18px Arial";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
 
-    ctx.fillText(
-        "$",
-        coin.x,
-        coin.y
-    );
+    ctx.fillText("$", coin.x, coin.y);
 }
 
-console.log("Phase 07: Coin object created!");
 
 // BACKGROUND
 function drawBackground() {
@@ -234,7 +246,7 @@ function updatePlayer() {
 function gameLoop() {
 
     updatePlayer();
-
+    updateCoin();
     renderGame();
 
     requestAnimationFrame(gameLoop);
